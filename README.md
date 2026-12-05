@@ -14,7 +14,7 @@ This is an independent project, with no official affiliation or support from Car
 
 ---
 
-## What you need
+## Requirements
 
 - Windows 10 or 11, 64-bit.
 - Your own copy of **Teeny Titans 1.2.7** for Android, one of:
@@ -22,6 +22,7 @@ This is an independent project, with no official affiliation or support from Car
   - the Teeny Titans Recomp APK, which already contains everything.
 - About 12 GB of free disk space during installation (the finished game takes about 2.3 GB).
 - Internet on the first install: the setup downloads AssetRipper 2.0.0 and Unity 2017.4.36f1 from their official sites (exact versions, checked by SHA-256), unless they are already on the computer.
+- Unity 2017.4.36f1, optional to install beforehand: [official installer](https://download.unity3d.com/download_unity/c663def8414c/Windows64EditorInstaller/UnitySetup64-2017.4.36f1.exe) (also in Unity's [download archive](https://unity.com/releases/editor/archive)). If you install it yourself, tick "I already have Unity 2017.4.36f1" in the setup and pick its `Unity.exe`.
 - A free Unity account. If the computer has no Unity license yet, the setup opens Unity's own sign-in window once; choose **Unity Personal** and the setup continues on its own.
 
 No APK, OBB or game file can be downloaded here, and none will be linked.
@@ -77,10 +78,28 @@ Built by Claude & eliasds.
 
 **TheTeenyRecomp** é um projeto de fãs, gratuito e sem fins lucrativos, criado com o objetivo de preservar e tornar jogável no computador o game **Teeny Titans** (Mini Titãs), que foi removido das lojas de aplicativos para dispositivos móveis. O projeto **não inclui nem distribui os arquivos originais do jogo**: você fornece a sua própria cópia (APK + OBB originais da versão 1.2.7, ou o APK do Teeny Titans Recomp) e o `Setup.exe` monta a versão de PC no seu computador. Sem vínculo oficial ou apoio da Cartoon Network, Warner Bros. Discovery, DC ou Grumpyface Studios; todos os direitos pertencem aos respectivos detentores. Não compartilhe o jogo recompilado nem os arquivos extraídos.
 
-Instalação: baixe o `Setup.exe` em [Releases](../../releases), escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo e a pasta, e aguarde cerca de 1 hora. Precisa de Windows 10/11 64 bits, uns 12 GB livres e internet na primeira vez. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele baixa e roda o AssetRipper e o instalador da Unity, e ainda não tem assinatura digital); o código está em `setup/`.
+### Requisitos
+
+- Windows 10 ou 11, 64 bits, e uns 12 GB livres.
+- A sua cópia do Teeny Titans 1.2.7: APK + OBB originais da loja, ou o APK do Teeny Titans Recomp.
+- Internet na primeira instalação (o Setup baixa o AssetRipper e a Unity dos sites oficiais) e uma conta Unity gratuita (licença Personal).
+- Unity 2017.4.36f1, se quiser instalar antes: [instalador oficial](https://download.unity3d.com/download_unity/c663def8414c/Windows64EditorInstaller/UnitySetup64-2017.4.36f1.exe) (também no [arquivo de versões da Unity](https://unity.com/releases/editor/archive)). Depois marque "Já tenho a Unity 2017.4.36f1 instalada" no Setup e escolha o `Unity.exe`.
+
+### Instalação
+
+Baixe o `Setup.exe` e o `camada.zip` em [Releases](../../releases), escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo e a pasta, e aguarde cerca de 1 hora. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele baixa e roda o AssetRipper e o instalador da Unity, e ainda não tem assinatura digital); o código está em `setup/`.
 
 ## Español
 
 **TheTeenyRecomp** es un proyecto de fans, gratuito y sin fines de lucro, creado con el objetivo de preservar y hacer jugable en la computadora el juego **Teeny Titans** (Mini Titanes), que fue retirado de las tiendas de aplicaciones para dispositivos móviles. El proyecto **no incluye ni distribuye los archivos originales del juego**: tú proporcionas tu propia copia (APK + OBB originales de la versión 1.2.7, o el APK de Teeny Titans Recomp) y `Setup.exe` arma la versión de PC en tu computadora. Sin vínculo oficial ni apoyo de Cartoon Network, Warner Bros. Discovery, DC o Grumpyface Studios; todos los derechos pertenecen a sus respectivos titulares. No compartas el juego recompilado ni los archivos extraídos.
 
-Instalación: descarga `Setup.exe` en [Releases](../../releases), elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego y la carpeta, y espera alrededor de 1 hora. Necesita Windows 10/11 de 64 bits, unos 12 GB libres e internet la primera vez. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (descarga y ejecuta AssetRipper y el instalador de Unity, y aún no tiene firma digital); el código está en `setup/`.
+### Requisitos
+
+- Windows 10 u 11 de 64 bits y unos 12 GB libres.
+- Tu copia de Teeny Titans 1.2.7: APK + OBB originales de la tienda, o el APK de Teeny Titans Recomp.
+- Internet en la primera instalación (el Setup descarga AssetRipper y Unity de sus sitios oficiales) y una cuenta gratuita de Unity (licencia Personal).
+- Unity 2017.4.36f1, si quieres instalarlo antes: [instalador oficial](https://download.unity3d.com/download_unity/c663def8414c/Windows64EditorInstaller/UnitySetup64-2017.4.36f1.exe) (también en el [archivo de versiones de Unity](https://unity.com/releases/editor/archive)). Luego marca "Ya tengo Unity 2017.4.36f1" en el Setup y elige `Unity.exe`.
+
+### Instalación
+
+Descarga `Setup.exe` y `camada.zip` en [Releases](../../releases), elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego y la carpeta, y espera alrededor de 1 hora. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (descarga y ejecuta AssetRipper y el instalador de Unity, y aún no tiene firma digital); el código está en `setup/`.
