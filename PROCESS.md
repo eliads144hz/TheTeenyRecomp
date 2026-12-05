@@ -1,226 +1,228 @@
-# Como o Teeny Titans foi portado para PC
+[English](PROCESS.md) · [Português](PROCESS.pt.md) · [Español](PROCESS.es.md)
 
-Este documento conta, passo a passo, como o TheTeenyRecomp foi feito: de onde veio cada parte, que ferramentas foram usadas e por quê, o que foi traduzido à mão, o que foi reconstruído e o que o instalador faz no seu computador. O trabalho foi feito entre 13/11 e 04/12/2026 por Claude (Anthropic) e eliasds, em "levas" (etapas) com teste no jogo ao fim de cada uma.
+# How Teeny Titans was ported to PC
+
+This document tells, step by step, how TheTeenyRecomp was made: where each part came from, which tools were used and why, what was translated by hand, what was rebuilt, and what the installer does on your computer. The work was done between 13/11 and 04/12/2026 by Claude (Anthropic) and eliasds, in "batches" (stages), with a test in the game at the end of each one.
 
 ---
 
-## 1. O ponto de partida: por que não dá para "só rodar" o APK
+## 1. The starting point: why you can't just "run" the APK
 
-O Teeny Titans 1.2.7 para Android foi feito com a **Unity 2017.4.36f1** e compilado com o **IL2CPP**. Isso importa muito:
+Teeny Titans 1.2.7 for Android was made with **Unity 2017.4.36f1** and compiled with **IL2CPP**. This matters a lot:
 
-- Num jogo Unity comum (backend **Mono**), o código do jogo fica dentro de DLLs .NET (`Assembly-CSharp.dll`). Essas DLLs guardam o código em IL, que se transforma de volta em C# quase perfeito com um descompilador.
-- No **IL2CPP**, a Unity converte o C# em C++ e compila para código de máquina ARM do celular. O APK traz só `lib/arm64-v8a/libil2cpp.so` (25 MB de código ARM64) e um arquivo `global-metadata.dat` com os nomes das classes, campos e métodos. **O código C# original não existe mais em lugar nenhum do APK.**
+- In a regular Unity game (**Mono** backend), the game code sits inside .NET DLLs (`Assembly-CSharp.dll`). These DLLs store the code as IL, which a decompiler turns back into almost perfect C#.
+- With **IL2CPP**, Unity converts the C# to C++ and compiles it to ARM machine code for the phone. The APK ships only `lib/arm64-v8a/libil2cpp.so` (25 MB of ARM64 code) and a `global-metadata.dat` file with the names of classes, fields and methods. **The original C# code no longer exists anywhere in the APK.**
 
-Ou seja: os gráficos, sons, cenas e animações estão lá, mas a lógica do jogo (batalha, loja, missões, save, torneios…) só existe como instruções ARM64. Não há como executar isso no Windows. Para ter o jogo no PC foi preciso **reconstruir o código em C#** e montar de novo um projeto Unity que gere uma versão Windows.
+In other words: the graphics, sounds, scenes and animations are there, but the game logic (battle, shop, missions, save, tournaments…) exists only as ARM64 instructions. There is no way to run that on Windows. To have the game on PC, we had to **rebuild the code in C#** and assemble a Unity project again that produces a Windows version.
 
-## 2. As duas metades do jogo
+## 2. The two halves of the game
 
-| Parte | De onde vem | Como foi tratada |
+| Part | Where it comes from | How it was handled |
 |---|---|---|
-| **Dados** (texturas, modelos, sons, cenas, prefabs, animações, materiais, textos) | Do próprio APK/OBB | Extraídos com o **AssetRipper**, que devolve um projeto Unity |
-| **Código** (as ~900 classes do jogo) | Só existe como ARM64 no `libil2cpp.so` | **Traduzido para C#** a partir do código descompilado |
+| **Data** (textures, models, sounds, scenes, prefabs, animations, materials, texts) | From the APK/OBB itself | Extracted with **AssetRipper**, which returns a Unity project |
+| **Code** (the ~900 game classes) | Exists only as ARM64 in `libil2cpp.so` | **Translated to C#** from the decompiled code |
 
-A regra do projeto desde o começo: **nenhum arquivo do jogo é distribuído**. Os dados vêm sempre da cópia de quem instala; o repositório só tem o que nós escrevemos e as diferenças (patches) sobre o que o AssetRipper extrai.
+The project rule from the start: **no game file is distributed**. The data always comes from the installer's own copy. The repository holds only what we wrote and the differences (patches) over what AssetRipper extracts.
 
-## 3. Extraindo os dados: AssetRipper
+## 3. Extracting the data: AssetRipper
 
-- **Ferramenta:** AssetRipper 2.0.0 (código aberto).
-- **Entrada:** a pasta `assets/` do APK. Ela contém `assets/bin/Data/`, com as cenas `level0…level11`, os `sharedassetsN.assets`, os `.resource` (áudio) e os `.resS` (texturas). Com o APK original, os dados grandes vêm do **OBB** (`main.1151.com.turner.ttgfigures.obb`), que é outro zip com a mesma estrutura.
-- **Saída:** um projeto Unity completo, com cenas, prefabs, texturas em PNG, sons em OGG, animações, AnimatorControllers e materiais.
-- **O que vem quebrado e precisou de trabalho:**
-  - **Scripts:** vêm só como "esqueletos": classes com os campos certos e os métodos vazios (`return null;`). Veja a seção 4.
-  - **Shaders:** os originais estão compilados para OpenGL ES e não podem ser recuperados. O AssetRipper põe shaders "dummy" que não desenham nada direito. Veja a seção 6.
-  - **Configurações de textura:** as texturas foram decodificadas dos formatos do celular (ETC/RGBA4444), e a importação padrão as comprimiria de novo. Veja a seção 6.
+- **Tool:** AssetRipper 2.0.0 (open source).
+- **Input:** the `assets/` folder of the APK. It contains `assets/bin/Data/`, with the scenes `level0…level11`, the `sharedassetsN.assets`, the `.resource` files (audio) and the `.resS` files (textures). With the original APK, the large data comes from the **OBB** (`main.1151.com.turner.ttgfigures.obb`), which is another zip with the same structure.
+- **Output:** a complete Unity project, with scenes, prefabs, PNG textures, OGG sounds, animations, AnimatorControllers and materials.
+- **What comes out broken and needed work:**
+  - **Scripts:** they come only as "skeletons": classes with the right fields and empty methods (`return null;`). See section 4.
+  - **Shaders:** the originals are compiled for OpenGL ES and cannot be recovered. AssetRipper puts in "dummy" shaders that don't draw anything properly. See section 6.
+  - **Texture settings:** the textures were decoded from the phone formats (ETC/RGBA4444), and the default import would compress them again. See section 6.
 
-Depois da extração, o projeto é aberto **uma vez** na Unity 2017.4.36f1 em modo batch. A importação da Unity reescreve muitos arquivos, e é sobre esse projeto já importado que a nossa camada se aplica (seção 9).
+After extraction, the project is opened **once** in Unity 2017.4.36f1 in batch mode. Unity's import rewrites many files, and our layer is applied on top of this already imported project (section 9).
 
-## 4. Recuperando o código: do ARM64 para C#
+## 4. Recovering the code: from ARM64 to C#
 
-Esta é a parte principal do port. São 1379 arquivos de pseudocódigo descompilado, traduzidos para **894 arquivos C#, cerca de 125 mil linhas**.
+This is the main part of the port. There are 1379 files of decompiled pseudocode, translated into **894 C# files, about 125 thousand lines**.
 
-### 4.1 Nomes, tipos e assinaturas: Il2CppDumper
+### 4.1 Names, types and signatures: Il2CppDumper
 
-O **Il2CppDumper** lê o `libil2cpp.so` e o `global-metadata.dat` e gera:
+**Il2CppDumper** reads `libil2cpp.so` and `global-metadata.dat` and generates:
 
-- `dump.cs`: todas as classes do jogo, com namespaces, campos, tipos, atributos, assinaturas de métodos e o **endereço de cada método** dentro do `.so`;
-- `il2cpp.h`: as estruturas C de cada classe (layout dos campos na memória);
-- `script.json`: endereço → nome de cada método, para o descompilador;
-- `stringliteral.json`: todas as strings literais do código;
-- `DummyDll/`: DLLs "falsas" com as classes e campos, mas sem código (usadas depois para comparar layouts).
+- `dump.cs`: all the game classes, with namespaces, fields, types, attributes, method signatures and the **address of each method** inside the `.so`;
+- `il2cpp.h`: the C structs of each class (memory layout of the fields);
+- `script.json`: address → name of each method, for the decompiler;
+- `stringliteral.json`: all the string literals in the code;
+- `DummyDll/`: "fake" DLLs with the classes and fields, but no code (used later to compare layouts).
 
-Com isso, o esqueleto de cada classe já sai **exato**: mesmos campos, na mesma ordem, com os mesmos tipos. Isso é essencial porque as cenas e prefabs do jogo guardam os valores desses campos e só carregam se a classe C# tiver o mesmo formato.
+With this, the skeleton of each class comes out **exact**: same fields, in the same order, with the same types. This is essential because the game's scenes and prefabs store the values of these fields, and they only load if the C# class has the same shape.
 
-### 4.2 O corpo dos métodos: Ghidra
+### 4.2 The method bodies: Ghidra
 
-- **Ferramenta:** Ghidra 12.2 (NSA, código aberto), rodando sem janela (modo headless) com o JDK 25.
-- **Scripts próprios** (`scripts/ghidra/`):
-  - `ApplyIl2CppTypes.java` importa as estruturas do `il2cpp.h` e aplica os nomes e assinaturas do `script.json`. Assim, o pseudocódigo fala `__this->fields.playerName` em vez de `*(param_1 + 0x48)`.
-  - `DecompByName.java` e `DecompByAddr.java` descompilam os métodos de cada classe e gravam **um arquivo `.c` por classe** em `decompiled/`. Corrotinas e lambdas ficam em arquivos próprios (`Classe._Metodo_c__Iterator0.c`, `Classe.<>m__0`).
+- **Tool:** Ghidra 12.2 (NSA, open source), running without a window (headless mode) with JDK 25.
+- **Our own scripts** (`scripts/ghidra/`):
+  - `ApplyIl2CppTypes.java` imports the structs from `il2cpp.h` and applies the names and signatures from `script.json`. This way, the pseudocode says `__this->fields.playerName` instead of `*(param_1 + 0x48)`.
+  - `DecompByName.java` and `DecompByAddr.java` decompile the methods of each class and write **one `.c` file per class** into `decompiled/`. Coroutines and lambdas get their own files (`Class._Method_c__Iterator0.c`, `Class.<>m__0`).
 
-O resultado é um "C" que descreve exatamente o que o ARM64 faz, mas cheio de ruído do runtime do IL2CPP.
+The result is a "C" that describes exactly what the ARM64 does, but full of noise from the IL2CPP runtime.
 
-### 4.3 Limpando o pseudocódigo
+### 4.3 Cleaning the pseudocode
 
-- `scripts/clean_decompiled.py` remove o ruído do IL2CPP:
-  - inicialização preguiçosa de metadados;
-  - checagens de construtor estático;
-  - os "throw NullReferenceException" implícitos.
-- `scripts/resolve.py` lê o ELF do `.so`, aplica as realocações ARM64 e descobre o que cada endereço `PTR_DAT_…`/`UNK_…` guarda:
-  - uma string literal;
-  - um tipo ou um método;
-  - uma chamada interna da Unity (por exemplo `UnityEngine.Transform::get_position`);
-  - um número em ponto flutuante.
+- `scripts/clean_decompiled.py` removes the IL2CPP noise:
+  - lazy metadata initialization;
+  - static constructor checks;
+  - the implicit "throw NullReferenceException" calls.
+- `scripts/resolve.py` reads the ELF of the `.so`, applies the ARM64 relocations and finds out what each `PTR_DAT_…`/`UNK_…` address holds:
+  - a string literal;
+  - a type or a method;
+  - an internal Unity call (for example `UnityEngine.Transform::get_position`);
+  - a floating-point number.
 
-  O script anota cada linha com o que achou (`/* "texto" */`, `/* float 0.5 */`…).
+  The script annotates each line with what it found (`/* "text" */`, `/* float 0.5 */`…).
 
-A saída vai para `decompiled-clean/`: o mesmo código, legível e com todas as constantes resolvidas.
+The output goes to `decompiled-clean/`: the same code, readable and with all constants resolved.
 
-### 4.4 A tradução
+### 4.4 The translation
 
-A tradução de pseudo-C para C# foi feita classe por classe por agentes do Claude, trabalhando em lotes, com instruções fixas (`scripts/TK2D_BRIEF.md` e `scripts/PORT_BRIEF.md`). Regras principais:
+The translation from pseudo-C to C# was done class by class by Claude agents, working in batches, with fixed instructions (`scripts/TK2D_BRIEF.md` and `scripts/PORT_BRIEF.md`). Main rules:
 
-1. **Fidelidade:** traduzir o que o binário faz, incluindo casos de borda e constantes numéricas. Nada de inventar comportamento: o que não dá para recuperar fica vazio, com `// not translated: <motivo>`.
-2. **Nunca mudar** campo, tipo de campo, ordem, assinatura, atributo, classe base ou nome de classe, porque os dados do jogo dependem disso.
-3. **Save idêntico:** chaves do PlayerPrefs, nomes de campos JSON e nomes de arquivo iguais aos do binário, byte a byte, para o PC ler um save do celular.
-4. **Strings exatas:** toda string literal é resolvida, nunca digitada de memória.
-5. **Código de celular** (anúncios, analytics, Google Play, compras, web view): traduzido como está, com as checagens de plataforma do próprio jogo. Só o que não existe no Windows fica de fora, marcado `// not translated: <api> is mobile-only`.
+1. **Fidelity:** translate what the binary does, including edge cases and numeric constants. Do not invent behavior: whatever can't be recovered stays empty, with `// not translated: <reason>`.
+2. **Never change** a field, field type, order, signature, attribute, base class or class name, because the game data depends on them.
+3. **Identical save:** PlayerPrefs keys, JSON field names and file names are the same as in the binary, byte for byte, so the PC can read a save from the phone.
+4. **Exact strings:** every string literal is resolved, never typed from memory.
+5. **Phone code** (ads, analytics, Google Play, purchases, web view): translated as is, with the game's own platform checks. Only what doesn't exist on Windows is left out, marked `// not translated: <api> is mobile-only`.
 
-**Ordem da tradução:**
-- Primeiro o **2D Toolkit (tk2d)**, a biblioteca de sprites, câmera 2D, animação e interface que o jogo usa em quase tudo.
-- Depois as classes do jogo, **por cena**. `scripts/callgraph.py` calcula, a partir dos scripts que cada cena usa, todas as classes alcançáveis pelas chamadas no pseudocódigo e quais ainda estão vazias. Isso virou a fila de cada leva: cidade, loja, batalha, torneios, Torre dos Titãs, Liga da Justiça…
-- Ajudantes automáticos:
-  - `fill_trivial_getters.py` preenche propriedades que só devolvem um campo;
-  - `fill_ctor_collections.py` cria as listas e dicionários que o construtor original cria.
+**Translation order:**
+- First **2D Toolkit (tk2d)**, the library for sprites, 2D camera, animation and interface that the game uses almost everywhere.
+- Then the game classes, **by scene**. `scripts/callgraph.py` computes, from the scripts each scene uses, all the classes reachable through calls in the pseudocode and which ones are still empty. This became the queue for each batch: city, shop, battle, tournaments, Titans Tower, Justice League…
+- Automatic helpers:
+  - `fill_trivial_getters.py` fills in properties that only return a field;
+  - `fill_ctor_collections.py` creates the lists and dictionaries that the original constructor creates.
 
-**Bibliotecas de terceiros** compiladas dentro do jogo:
-- **TextMesh Pro** foi traduzido como o resto do código.
-- **DOTween** e **Newtonsoft.Json** usam as DLLs oficiais publicadas pelos autores.
+**Third-party libraries** compiled into the game:
+- **TextMesh Pro** was translated like the rest of the code.
+- **DOTween** and **Newtonsoft.Json** use the official DLLs published by their authors.
 
-Depois da tradução, cada classe foi conferida com `tools/layoutdiff` (Mono.Cecil), que compara os campos serializados das nossas DLLs com as DummyDll do jogo. O resultado: das 599 classes com campos, só uma difere, e de forma equivalente (um enum no lugar de um int do mesmo tamanho).
+After the translation, each class was checked with `tools/layoutdiff` (Mono.Cecil), which compares the serialized fields of our DLLs with the game's DummyDll. The result: of the 599 classes with fields, only one differs, and in an equivalent way (an enum in place of an int of the same size).
 
-### 4.5 O que é nosso e o que é do jogo
+### 4.5 What is ours and what is the game's
 
-Todo o C# em `Scripts/Assembly-CSharp/` é **derivado do código do jogo** (uma tradução). Não dizemos o contrário, e ele não está sob a nossa licença MIT. O que o port acrescentou está marcado no código:
+All the C# in `Scripts/Assembly-CSharp/` is **derived from the game's code** (a translation). We do not say otherwise, and it is not under our MIT license. What the port added is marked in the code:
 
-- `// Port-only:` mudança feita para o PC (145 marcas), cada uma registrada em `unity-project/PORT-CHANGES.md`;
-- `// shortcut:` limite conhecido;
-- `PORTDEBUG-TEMP` código só de teste, ativado por variáveis de ambiente.
+- `// Port-only:` a change made for the PC (145 marks), each one recorded in `unity-project/PORT-CHANGES.md`;
+- `// shortcut:` a known limit;
+- `PORTDEBUG-TEMP` test-only code, enabled by environment variables.
 
-## 5. De celular para PC: o que o port acrescenta
+## 5. From phone to PC: what the port adds
 
-Scripts novos em `Scripts/Port/`:
+New scripts in `Scripts/Port/`:
 
-| Script | Para quê |
+| Script | Purpose |
 |---|---|
-| `PortPointer` | Mouse vira toque: clique, arrastar, segurar, e a roda do mouse vira o "pinça" de zoom. |
-| `PortKeyMove` | Andar pela cidade com WASD/setas. |
-| `PortDisplaySettings` | Janela ou tela cheia, resolução, modo horizontal ou vertical, no menu e na pausa. |
-| `PortWiden` | Telas pensadas para celular ajustadas para 16:9 (loading, pausa, diálogos, revelação do boneco, VICTORY…). |
-| `PortCulture` | O jogo lê números dos seus dados conforme o idioma do sistema; no celular era sempre o formato neutro. Num Windows em português (vírgula decimal) os números saíam errados, então o port fixa o formato neutro. |
-| `PortFlags` | Opções de linha de comando para testes (`-skipintro`, `-portdebug`) e o console de depuração, escondido na versão de jogador (`TeenyTitans_Data/debug.txt`). |
-| `PortDebugDump` / `PortInputLog` | Só com `-portdebug`: registros de câmera e de toque, prints pedidos pelos scripts de teste e toques/teclas injetados para os testes automáticos. |
+| `PortPointer` | Mouse becomes touch: click, drag, hold, and the mouse wheel becomes the zoom "pinch". |
+| `PortKeyMove` | Walk around the city with WASD/arrows. |
+| `PortDisplaySettings` | Windowed or full screen, resolution, landscape or portrait mode, in the menu and in the pause screen. |
+| `PortWiden` | Screens designed for the phone adjusted to 16:9 (loading, pause, dialogs, figure reveal, VICTORY…). |
+| `PortCulture` | The game reads numbers from its data according to the system language; on the phone it was always the neutral format. On a Portuguese Windows (decimal comma) the numbers came out wrong, so the port fixes the neutral format. |
+| `PortFlags` | Command-line options for tests (`-skipintro`, `-portdebug`) and the debug console, hidden in the player build (`TeenyTitans_Data/debug.txt`). |
+| `PortDebugDump` / `PortInputLog` | Only with `-portdebug`: camera and touch logs, screenshots requested by the test scripts, and touches/keys injected for the automated tests. |
 
-Outras mudanças:
-- Saves em `Documentos\Teeny Titans\saves`.
-- Botão de fechar.
-- Idioma inicial escolhido no instalador (`lang.txt`).
-- Ícone do jogo no .exe, tirado do próprio APK.
-- Correções de bugs que só apareciam no PC: ordem de desenho entre câmeras, softlocks no fim da batalha, marcador do mapa, ícones da Silkie, título da faixa de missão na loja…
+Other changes:
+- Saves in `Documents\Teeny Titans\saves`.
+- Close button.
+- Initial language chosen in the installer (`lang.txt`).
+- Game icon in the .exe, taken from the APK itself.
+- Fixes for bugs that only showed up on PC: drawing order between cameras, softlocks at the end of battle, map marker, Silkie icons, mission banner title in the shop…
 
-## 6. Shaders e texturas
+## 6. Shaders and textures
 
-- **Shaders:** os originais só existem compilados para o celular. Os do AssetRipper declaram `unity_MatrixVP` à mão e a Unity 2017 nunca preenche essa variável, então tudo virava um ponto na tela.
-  - `scripts/write_shaders.py` reescreve cada shader com um corpo novo, reconstruído a partir do **nome** e das **propriedades** dele (Toon, Unlit, partículas…).
-  - `scripts/write_tmp_shaders.py` faz o mesmo com os shaders de texto do TextMesh Pro (SDF com contorno e sombra).
+- **Shaders:** the originals exist only compiled for the phone. The AssetRipper ones declare `unity_MatrixVP` by hand, and Unity 2017 never fills in that variable, so everything became a single point on the screen.
+  - `scripts/write_shaders.py` rewrites each shader with a new body, rebuilt from its **name** and its **properties** (Toon, Unlit, particles…).
+  - `scripts/write_tmp_shaders.py` does the same with the TextMesh Pro text shaders (SDF with outline and shadow).
 
-  Nome e propriedades são mantidos, para que os materiais do jogo continuem ligados a eles. Limite conhecido: efeitos raros do TMP (bevel, glow) saem planos.
-- **Texturas:** `scripts/fix_texture_import.py` deixa todas sem nova compressão, porque já passaram por uma compressão de celular. As texturas dos prédios 3D da cidade ganham mipmaps e filtro anisotrópico, para não cintilarem de longe.
+  Name and properties are kept, so the game's materials stay linked to them. Known limit: rare TMP effects (bevel, glow) come out flat.
+- **Textures:** `scripts/fix_texture_import.py` leaves all of them without recompression, because they have already been through a phone compression. The textures of the 3D city buildings get mipmaps and anisotropic filtering, so they don't shimmer from a distance.
 
-## 7. Montando o jogo
+## 7. Building the game
 
-- **Unity 2017.4.36f1**, a mesma versão do jogo original, mas com backend **Mono** e alvo **Windows 64 bits**. O original era IL2CPP para Android.
-- `Assets/Editor/PortBuild.cs` é o build em modo batch (`PortBuild.Release` / `PortBuild.Dev`). `scripts/build.sh` chama a Unity sem janela.
-- `scripts/check.sh` compila todo o C# rapidamente para conferir antes de cada build.
+- **Unity 2017.4.36f1**, the same version as the original game, but with the **Mono** backend and a **Windows 64-bit** target. The original was IL2CPP for Android.
+- `Assets/Editor/PortBuild.cs` is the batch-mode build (`PortBuild.Release` / `PortBuild.Dev`). `scripts/build.sh` calls Unity without a window.
+- `scripts/check.sh` quickly compiles all the C# to check it before each build.
 
-## 8. Testes
+## 8. Tests
 
-- `scripts/test-city.sh` abre uma cópia da build com **saves de teste isolados** (`-savedir`); o save do jogador nunca é tocado. Depois:
-  - injeta toques e teclas dentro do próprio jogo (`PortInputLog`), sem mexer no mouse do computador;
-  - tira prints de dentro do jogo;
-  - lista as exceções do log com arquivo e linha.
-- Variáveis `PORT_*` (só em teste) levam direto a uma batalha, torneio ou loja, ou forçam um cenário (habilidade dourada, missão, boneco).
-- No fim de cada leva houve teste jogando. Um testador zerou o jogo inteiro na build de 30/11 e mandou a lista de bugs que fecharam a v1. Esses bugs foram conferidos de novo no jogo com uma cópia de um save avançado.
+- `scripts/test-city.sh` opens a copy of the build with **isolated test saves** (`-savedir`); the player's save is never touched. Then it:
+  - injects touches and keys inside the game itself (`PortInputLog`), without touching the computer's mouse;
+  - takes screenshots from inside the game;
+  - lists the exceptions in the log with file and line.
+- `PORT_*` variables (test only) go straight to a battle, tournament or shop, or force a scenario (golden ability, mission, figure).
+- At the end of each batch there was a play test. A tester finished the whole game on the 30/11 build and sent the list of bugs that closed v1. These bugs were checked again in the game with a copy of an advanced save.
 
-## 9. Distribuindo sem distribuir o jogo: a camada e o Setup
+## 9. Distributing without distributing the game: the layer and the Setup
 
-### 9.1 A camada (`camada/`)
+### 9.1 The layer (`camada/`, the port layer)
 
-`scripts/recipe_layer.py make` compara o nosso projeto com projetos "base": o que o AssetRipper + a Unity produzem a partir de cada pacote suportado. São três bases:
+`scripts/recipe_layer.py make` compares our project with "base" projects: what AssetRipper + Unity produce from each supported package. There are three bases:
 
-1. APK original 1.2.7 + OBB;
-2. APK do Teeny Titans Recomp de 12/11;
-3. APK do Teeny Titans Recomp de 24/11.
+1. Original APK 1.2.7 + OBB;
+2. Teeny Titans Recomp APK from 12/11;
+3. Teeny Titans Recomp APK from 24/11.
 
-O resultado:
+The result:
 
-- `files/`: só arquivos **nossos** e inteiros: o código C#, os shaders reescritos, as configurações do projeto, o build;
-- `patches/`: para cada cena, prefab ou AnimatorController que o port mudou, **só as linhas alteradas**, com o SHA-256 do arquivo antes e depois e uma variante por base;
-- `guidmap.tsv`: os IDs de asset do nosso projeto (o AssetRipper sorteia IDs novos a cada extração);
-- `layer.json`: renomeações, exclusões, a lista de patches e os arquivos que vêm direto do APK do jogador (vídeos de abertura e ícone).
+- `files/`: only **our** files, whole: the C# code, the rewritten shaders, the project settings, the build;
+- `patches/`: for each scene, prefab or AnimatorController that the port changed, **only the changed lines**, with the SHA-256 of the file before and after and one variant per base;
+- `guidmap.tsv`: the asset IDs of our project (AssetRipper draws new IDs at each extraction);
+- `layer.json`: renames, exclusions, the list of patches and the files that come directly from the player's APK (intro videos and icon).
 
-**Travas contra arquivo do jogo:**
-- O `make` **falha** se algum arquivo do jogo for parar inteiro na camada.
-- `scripts/github-package.sh` confere tudo o que vai para o GitHub: compara o hash de cada arquivo com os do jogo e rejeita tipos de asset (áudio, imagem, modelo…).
+**Locks against game files:**
+- `make` **fails** if any game file ends up whole in the layer.
+- `scripts/github-package.sh` checks everything that goes to GitHub: it compares the hash of each file with the game's and rejects asset types (audio, image, model…).
 
-**Prova:** `scripts/proof-3bases.sh` aplica a camada, com o mesmo código C# do Setup, numa cópia limpa de cada base e compara com o nosso projeto. Em 04/12 o resultado foi **zero diferenças** nas três.
+**Proof:** `scripts/proof-3bases.sh` applies the layer, with the same C# code as the Setup, to a clean copy of each base and compares it with our project. On 04/12 the result was **zero differences** on all three.
 
-### 9.2 O Setup (`setup/Setup.cs`)
+### 9.2 The Setup (`setup/Setup.cs`)
 
-Um único `Setup.exe` de ~100 KB, em C# WinForms sobre o .NET Framework 4.8, que já vem no Windows. Não precisa de Python nem de admin, e tem telas em português, inglês e espanhol. O que ele faz:
+A single `Setup.exe` of ~100 KB, in C# WinForms on .NET Framework 4.8, which already comes with Windows. It needs no Python and no admin rights, and has screens in Portuguese, English and Spanish. What it does:
 
-1. **Identifica** o APK e o OBB pelo conteúdo (hash de arquivos-chave) e recusa versões ou arquivos que não conhece.
+1. **Identifies** the APK and the OBB by their content (hash of key files) and refuses versions or files it doesn't know.
 2. **Unity 2017.4.36f1:**
-   - acha a Unity nas pastas padrão;
-   - ou usa a que você indicar, e só aceita se for exatamente essa versão;
-   - ou baixa do site oficial e confere o SHA-256.
+   - finds Unity in the default folders;
+   - or uses the one you point to, and only accepts it if it is exactly this version;
+   - or downloads it from the official site and checks the SHA-256.
 
-   Garante a licença gratuita (Personal) da Unity.
-3. Extrai `assets/` e `lib/` do APK (e do OBB por cima).
-4. Roda o **AssetRipper** sem janela (baixado do GitHub oficial, conferido por SHA-256).
-5. Importa uma vez na Unity e **aplica a camada**. Cada patch só é aplicado se o SHA-256 do arquivo bater.
-6. Faz o **build** e copia o jogo para a pasta escolhida.
+   It makes sure the free Unity license (Personal) is in place.
+3. Extracts `assets/` and `lib/` from the APK (and from the OBB on top).
+4. Runs **AssetRipper** without a window (downloaded from the official GitHub, checked by SHA-256).
+5. Imports once in Unity and **applies the layer**. Each patch is applied only if the SHA-256 of the file matches.
+6. Does the **build** and copies the game to the chosen folder.
 
-O registro completo fica em `setup-log.txt`.
+The full log stays in `setup-log.txt`.
 
-## 10. Linha do tempo resumida
+## 10. Short timeline
 
-| Leva | Data | Resultado |
+| Batch | Date | Result |
 |---|---|---|
-| 1–2 | 13–14/11 | Extração (AssetRipper, Il2CppDumper, Ghidra), primeiros esqueletos, tk2d traduzido, build Windows abrindo |
-| 3 | 15/11 | Cidade aparece; TextMesh Pro traduzido; textos nos 9 idiomas |
-| 4 / 4b | 16/11 | Interação da cidade; clique, arrasto e WASD |
-| 5 | 16/11 | Mundo da cidade, interface, roda do mouse, texturas com mipmaps |
-| 6–7 | 17–20/11 | Lojas: abrir, comprar, revelar o boneco |
-| 8 | 21–23/11 | Batalhas completas, torneios, danças da vitória, saves em Documentos |
-| 9 | 24–29/11 | Liga da Justiça, Torre dos Titãs, configurações de tela, 16:9 |
-| 10 | 29/11–04/12 | Correções do testador, Setup, camada para 3 pacotes, pacote do GitHub |
+| 1–2 | 13–14/11 | Extraction (AssetRipper, Il2CppDumper, Ghidra), first skeletons, tk2d translated, Windows build opening |
+| 3 | 15/11 | City appears; TextMesh Pro translated; texts in the 9 languages |
+| 4 / 4b | 16/11 | City interaction; click, drag and WASD |
+| 5 | 16/11 | City world, interface, mouse wheel, textures with mipmaps |
+| 6–7 | 17–20/11 | Shops: open, buy, reveal the figure |
+| 8 | 21–23/11 | Complete battles, tournaments, victory dances, saves in Documents |
+| 9 | 24–29/11 | Justice League, Titans Tower, screen settings, 16:9 |
+| 10 | 29/11–04/12 | Tester fixes, Setup, layer for 3 packages, GitHub package |
 
-## 11. Ferramentas usadas
+## 11. Tools used
 
-| Ferramenta | Versão | Para quê | Licença |
+| Tool | Version | Purpose | License |
 |---|---|---|---|
-| Unity | 2017.4.36f1 | Projeto e build Windows | Licença Personal gratuita (baixada do site oficial, nunca redistribuída) |
-| AssetRipper | 2.0.0 | Extrair os dados do APK/OBB | GPL-3.0 (baixado na hora, não embutido) |
-| Il2CppDumper | — | Metadados: classes, campos, assinaturas, endereços | MIT |
-| Ghidra | 12.2 | Descompilar o ARM64 em pseudo-C | Apache-2.0 |
-| Eclipse Temurin JDK | 25 | Rodar o Ghidra | GPL-2.0 com exceção de classpath |
-| Mono.Cecil | (da Unity) | Comparar layouts de classes | MIT |
-| Python 3 | — | Scripts de limpeza, tradução assistida, camada, testes | PSF |
-| .NET Framework | 4.8 | Setup.exe | Componente do Windows |
-| Titan One | — | Fonte do logo | SIL Open Font License |
-| Claude (Anthropic) | — | Tradução do código, ferramentas, testes e coordenação | — |
+| Unity | 2017.4.36f1 | Project and Windows build | Free Personal license (downloaded from the official site, never redistributed) |
+| AssetRipper | 2.0.0 | Extract the data from the APK/OBB | GPL-3.0 (downloaded on the spot, not bundled) |
+| Il2CppDumper | — | Metadata: classes, fields, signatures, addresses | MIT |
+| Ghidra | 12.2 | Decompile ARM64 into pseudo-C | Apache-2.0 |
+| Eclipse Temurin JDK | 25 | Run Ghidra | GPL-2.0 with classpath exception |
+| Mono.Cecil | (from Unity) | Compare class layouts | MIT |
+| Python 3 | — | Cleanup scripts, assisted translation, layer, tests | PSF |
+| .NET Framework | 4.8 | Setup.exe | Windows component |
+| Titan One | — | Logo font | SIL Open Font License |
+| Claude (Anthropic) | — | Code translation, tools, tests and coordination | — |
 
-## 12. Depois da v1
+## 12. After v1
 
-- **Tutoriais:** os scripts dos tutoriais estão traduzidos mas ainda não foram testados, então ficam desligados na v1.
-- **Conversor sem Unity:** um estudo (`scripts/convert_proto.py`, `scripts/sfile.py`) mostrou que o player Windows da Unity carrega os dados do Android quase direto, trocando o campo de plataforma de cada arquivo serializado. Isso pode, no futuro, dispensar a Unity e a hora de instalação.
+- **Tutorials:** the tutorial scripts are translated but not tested yet, so they are turned off in v1.
+- **Converter without Unity:** a study (`scripts/convert_proto.py`, `scripts/sfile.py`) showed that Unity's Windows player loads the Android data almost directly, by swapping the platform field of each serialized file. In the future, this may remove the need for Unity and the long install time.
