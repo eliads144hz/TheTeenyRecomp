@@ -155,7 +155,7 @@ Otros cambios:
 
 ## 9. Distribuyendo sin distribuir el juego: la capa y el Setup
 
-### 9.1 La capa (`camada/`, la capa del port)
+### 9.1 La capa (`layer/`, la capa del port)
 
 `scripts/recipe_layer.py make` compara nuestro proyecto con proyectos "base": lo que AssetRipper + Unity producen a partir de cada paquete compatible. Son tres bases:
 

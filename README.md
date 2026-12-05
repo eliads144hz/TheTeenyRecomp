@@ -55,14 +55,14 @@ Please report anything else in the [issues](../../issues), with `setup-log.txt` 
 ## What is in this repository
 
 - `setup/`: the installer (C#, .NET Framework 4.8, a single small exe).
-- `camada/`: the port layer applied on top of your extracted copy: the game's code translated to C# so it runs on PC (it is derived from the original game's code; we do not claim otherwise), shaders written for PC, and small line patches to scenes, prefabs and animation controllers. No textures, models, sounds, scenes or other game assets.
+- `layer/`: the port layer applied on top of your extracted copy: the game's code translated to C# so it runs on PC (it is derived from the original game's code; we do not claim otherwise), shaders written for PC, and small line patches to scenes, prefabs and animation controllers. No textures, models, sounds, scenes or other game assets.
 - `PROCESS.md`: how the port was made, step by step: tools, decompiling, translating the code to C#, shaders, the layer and the setup (also in [Português](PROCESS.pt.md) and [Español](PROCESS.es.md)).
 - `unity-project/PORT-CHANGES.md`: every port change, script by script.
 - `scripts/`: the tools that make and check the layer (`recipe_layer.py`, `recipe_base.sh`, `recipe_diff.py`).
 
 ## Licence and the legal bit
 
-The setup, the tools and the port changes we wrote are MIT licensed, see [LICENSE](LICENSE). The C# game code in `camada/` is a translation of the original game's code made to run on PC, so it is not ours to license and the MIT licence does not cover it. Nothing here covers Teeny Titans or any of its data. Bring your own game.
+The setup, the tools and the port changes we wrote are MIT licensed, see [LICENSE](LICENSE). The C# game code in `layer/` is a translation of the original game's code made to run on PC, so it is not ours to license and the MIT licence does not cover it. Nothing here covers Teeny Titans or any of its data. Bring your own game.
 
 Not affiliated with or endorsed by Cartoon Network, Warner Bros. Discovery, DC or Grumpyface Studios.
 

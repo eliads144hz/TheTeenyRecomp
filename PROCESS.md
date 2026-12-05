@@ -155,7 +155,7 @@ Other changes:
 
 ## 9. Distributing without distributing the game: the layer and the Setup
 
-### 9.1 The layer (`camada/`, the port layer)
+### 9.1 The layer (`layer/`, the port layer)
 
 `scripts/recipe_layer.py make` compares our project with "base" projects: what AssetRipper + Unity produce from each supported package. There are three bases:
 

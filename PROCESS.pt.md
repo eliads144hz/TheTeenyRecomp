@@ -155,7 +155,7 @@ Outras mudanças:
 
 ## 9. Distribuindo sem distribuir o jogo: a camada e o Setup
 
-### 9.1 A camada (`camada/`)
+### 9.1 A camada (`layer/`)
 
 `scripts/recipe_layer.py make` compara o nosso projeto com projetos "base": o que o AssetRipper + a Unity produzem a partir de cada pacote suportado. São três bases:
 
