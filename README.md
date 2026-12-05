@@ -56,7 +56,7 @@ Please report anything else in the [issues](../../issues), with `setup-log.txt` 
 
 - `setup/`: the installer (C#, .NET Framework 4.8, a single small exe).
 - `camada/`: the port layer applied on top of your extracted copy: the game's code translated to C# so it runs on PC (it is derived from the original game's code; we do not claim otherwise), shaders written for PC, and small line patches to scenes, prefabs and animation controllers. No textures, models, sounds, scenes or other game assets.
-- `COMO-FOI-PORTADO.md`: how the port was made, step by step: tools, decompiling, translating the code to C#, shaders, the layer and the setup (Portuguese).
+- `PROCESS.md`: how the port was made, step by step: tools, decompiling, translating the code to C#, shaders, the layer and the setup (Portuguese).
 - `unity-project/PORT-CHANGES.md`: every port change, script by script.
 - `scripts/`: the tools that make and check the layer (`recipe_layer.py`, `recipe_base.sh`, `recipe_diff.py`).
 
