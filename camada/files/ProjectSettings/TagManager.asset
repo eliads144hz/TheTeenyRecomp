@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 2
+  tags:
+  - GUICamera
+  - Enemy
+  - PreBattleArrow
+  - UICamera
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - 
+  - CameraMask1
+  - CameraMask2
+  - CameraDivider
+  - Character
+  - Buildings
+  - UI2
+  - UI3
+  - Background
+  - Pickup
+  - UI4
+  - Loading
+  - Tutorial_FitHeight
+  - Tutorial_FitVisible
+  - TapSurface
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Background
+    uniqueID: 3007652077
+    locked: 0
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: Character
+    uniqueID: 3204399851
+    locked: 0
+  - name: Text
+    uniqueID: 1435895583
+    locked: 0
+  - name: Pause
+    uniqueID: 2681572657
+    locked: 0
+  - name: Tutorial
+    uniqueID: 949658549
+    locked: 0

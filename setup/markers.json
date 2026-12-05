@@ -1,0 +1,22 @@
+{
+ "APK original 1.2.7": {
+  "assets/bin/Data/globalgamemanagers": "65454cd36566954da0a71cb5e274eb3fcf84ba58dface54cc98a480adc14801a",
+  "assets/bin/Data/level7": null,
+  "assets/bin/Data/level8": null
+ },
+ "TeenyTitansRecomp (12/11)": {
+  "assets/bin/Data/globalgamemanagers": "09853afac90909da549a4dc0146a5d3c5c3e163bbca82e9e9cf34410717a3eae",
+  "assets/bin/Data/level7": "ccbfca5e3dda1a536b4981ad993f9b6dbb86c3c1a46dd9a4c3631ed4b3540f7f",
+  "assets/bin/Data/level8": "5962abde20924c1eed8182c25b634100595acb7b9adb0a9b1c9c1b3c9b642ce8"
+ },
+ "TeenyTitansRecomp (24/11)": {
+  "assets/bin/Data/globalgamemanagers": "09853afac90909da549a4dc0146a5d3c5c3e163bbca82e9e9cf34410717a3eae",
+  "assets/bin/Data/level7": "2277c959d6a78a65193446b546a3b8a96282ee5fb81fac0de9e7e085c7635be6",
+  "assets/bin/Data/level8": "00495a7b7d74713d41a9a69652555ca5d9311e575abbb15a9fcd9a542c5746ba"
+ },
+ "OBB original 1.2.7": {
+  "assets/bin/Data/globalgamemanagers": null,
+  "assets/bin/Data/level7": "1a13f46024c2a05009c9c6534e4071469319b4222cd38aabe6b8a65fb5cab7de",
+  "assets/bin/Data/level8": "3366dac400194770af041ae28d6915ab9be56f2fef23d82fb64e1bef646148f1"
+ }
+}

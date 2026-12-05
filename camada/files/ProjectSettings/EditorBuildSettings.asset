@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/CNPopupAgreement.unity
+    guid: 98c85fcd5457b494498fa63acf7038ea
+  - enabled: 1
+    path: Assets/Scenes/Init.unity
+    guid: 24abfeaca1ff5ad4a8e29ec33b92aa02
+  - enabled: 1
+    path: Assets/Scenes/InitTwo.unity
+    guid: 8a0000c97bb97bc4795adf45d87fdb9b
+  - enabled: 1
+    path: Assets/Scenes/CNBanner.unity
+    guid: db36ac5816e17ee42b4cdb1c23481886
+  - enabled: 1
+    path: Assets/Scenes/Working/CityTest.unity
+    guid: 16373965c03ddb444a0f7c068ec116e6
+  - enabled: 1
+    path: Assets/Scenes/Working/ShopTest.unity
+    guid: 0397a938d52419b409d28ffd3de3e633
+  - enabled: 1
+    path: Assets/Scenes/Working/Battle.unity
+    guid: 048da2f468b2c42459966b0c3b150a82
+  - enabled: 1
+    path: Assets/Scenes/Working/TitanTower.unity
+    guid: 573e044b8682dc04db4ec8de708ecff3
+  - enabled: 1
+    path: Assets/Scenes/Working/PreBattle.unity
+    guid: 24e8e78a0490e7b4b8d090895ea03107
+  - enabled: 1
+    path: Assets/Scenes/Working/Tournament.unity
+    guid: 38c0a61c4c5f90344afcaa7b2d16a2d3
+  - enabled: 1
+    path: Assets/Scenes/Working/Transition.unity
+    guid: f787f4b756c30364e83a6bdab108ddb2
+  - enabled: 1
+    path: Assets/Scenes/Working/Challenge.unity
+    guid: a3b8237ebb9560049949f6ea042b7b94
