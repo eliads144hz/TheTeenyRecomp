@@ -29,7 +29,7 @@ No APK, OBB or game file can be downloaded here, and none will be linked.
 
 ## Installing
 
-1. Download `Setup.exe` (and `camada.zip`) from [Releases](../../releases).
+1. Download `TheTeenyRecomp-v1.0.0.zip` from [Releases](../../releases) and extract it (do not run the setup from inside the zip): you get a `TheTeenyRecomp` folder with `Setup.exe` and `camada.zip` side by side.
 2. Run `Setup.exe` and choose the setup language (Português, English, Español).
 3. Choose your APK (and the OBB, for the original APK). The setup checks the files by their content and tells you if something is missing or unsupported.
 4. Read the notice, choose the language the game opens in and the install folder.
@@ -87,7 +87,7 @@ Built by Claude & eliasds.
 
 ### Instalação
 
-Baixe o `Setup.exe` e o `camada.zip` em [Releases](../../releases), escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo e a pasta, e aguarde cerca de 1 hora. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele baixa e roda o AssetRipper e o instalador da Unity, e ainda não tem assinatura digital); o código está em `setup/`.
+Baixe o `TheTeenyRecomp-v1.0.0.zip` em [Releases](../../releases) e extraia (não rode o Setup de dentro do zip); na pasta extraída, rode o `Setup.exe`, escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo e a pasta, e aguarde cerca de 1 hora. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele baixa e roda o AssetRipper e o instalador da Unity, e ainda não tem assinatura digital); o código está em `setup/`.
 
 ## Español
 
@@ -102,4 +102,4 @@ Baixe o `Setup.exe` e o `camada.zip` em [Releases](../../releases), escolha o se
 
 ### Instalación
 
-Descarga `Setup.exe` y `camada.zip` en [Releases](../../releases), elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego y la carpeta, y espera alrededor de 1 hora. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (descarga y ejecuta AssetRipper y el instalador de Unity, y aún no tiene firma digital); el código está en `setup/`.
+Descarga `TheTeenyRecomp-v1.0.0.zip` en [Releases](../../releases) y extráelo (no ejecutes el Setup desde dentro del zip); en la carpeta extraída, ejecuta `Setup.exe`, elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego y la carpeta, y espera alrededor de 1 hora. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (descarga y ejecuta AssetRipper y el instalador de Unity, y aún no tiene firma digital); el código está en `setup/`.
