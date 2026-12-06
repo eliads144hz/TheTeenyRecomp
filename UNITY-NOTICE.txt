@@ -1,0 +1,23 @@
+TheTeenyRecomp - Unity runtime notice
+
+The player shell of TheTeenyRecomp (shell.zip, and the game folder the setup makes from it) includes parts of the
+Unity runtime of Unity 2017.4.36f1: the player program (TeenyTitans.exe), UnityPlayer.dll, the UnityEngine
+assemblies, "unity default resources" and the Mono runtime shipped with Unity. These parts are copyright
+Unity Technologies (or its affiliates and licensors). "Unity" is a trademark of Unity Technologies.
+
+They are distributed only as an integrated part of TheTeenyRecomp, under the Unity Software Terms
+(https://unity.com/legal/editor-terms-of-service/software). By installing or using them you agree that:
+
+- they are licensed, not sold, and remain the property of Unity Technologies and its licensors;
+- you may use them only as part of TheTeenyRecomp, and may not separate them from it, or distribute, sell,
+  rent, sublicense or otherwise make them available on their own;
+- you may not reverse engineer, decompile or disassemble them, or try to derive their source code, except where
+  the law expressly allows it;
+- you may not remove or change any copyright, trademark or other notice of Unity Technologies;
+- they are provided "AS IS", without warranty of any kind; Unity Technologies and its licensors are not liable for
+  any damages arising from their use, to the fullest extent the law allows.
+
+The MIT licence of TheTeenyRecomp (LICENSE) does not cover these parts. The Mono runtime includes components
+under their own open-source licences (see the Mono project, https://www.mono-project.com/docs/faq/licensing/).
+
+No file of Teeny Titans is in shell.zip. The game data comes only from your own copy, on your own computer.

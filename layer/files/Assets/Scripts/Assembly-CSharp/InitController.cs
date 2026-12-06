@@ -58,7 +58,7 @@ public class InitController : MonoBehaviour
 	{
 		Language.Setup();
 		// not translated yet: the tk2dSystem platform/scale setup.
-		Application.targetFrameRate = targetFrameRate;
+		PortDisplaySettings.ApplyFps(); // port: the player's FPS choice (Display screen) instead of a fixed 60
 		Screen.sleepTimeout = SleepTimeout.NeverSleep;
 		Input.multiTouchEnabled = multiTouchEnabled;
 		DOTween.Init();

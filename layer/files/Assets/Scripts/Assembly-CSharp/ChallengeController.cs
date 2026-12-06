@@ -150,7 +150,7 @@ public class ChallengeController : MonoBehaviour
 	[DebuggerHidden]
 	private IEnumerator Start()
 	{
-		Application.targetFrameRate = 60;
+		PortDisplaySettings.ApplyFps(); // port: the player's FPS choice (Display screen) instead of a fixed 60
 		ChallengeModeManager.isChallengeModeActive = false;
 		SaveUtility.SetInt("GAME_CHALLENGE_IN_PROGRESS", 0, true);
 		if (SaveUtility.GetInt("PLAYER_JUSTICE_LEVEL") < 1)

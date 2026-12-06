@@ -58,7 +58,9 @@ def make(ours, out, bases):
                     gmap[g1] = g2
         base_after = {renamed(p): p for p in B}
         delete |= {p for p in base_after if p not in O}
-        for p in sorted(O):
+        for n, p in enumerate(sorted(O)):
+            if n % 2000 == 0:  # progress: nothing else prints until the end
+                print("base %d/%d: %d/%d files (%d%%)" % (bases.index(base) + 1, len(bases), n, len(O), 100 * n // len(O)), flush=True)
             if area(p) in OURS:
                 continue
             if p not in base_after:

@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Port-only "Display" screen (orientation, window mode, resolution), built from the original MoreGameSettingsMenu
+// Port-only "Display" screen (orientation, window mode, resolution, FPS limit), built from the original MoreGameSettingsMenu
 // so it keeps the game's art: the language row "< value >" is reused for every option.
 // Unity 2017.4 only has Screen.fullScreen; with d3d11FullscreenMode=1 fullscreen is borderless (no exclusive mode).
 public class PortDisplaySettings : MonoBehaviour
@@ -14,11 +14,14 @@ public class PortDisplaySettings : MonoBehaviour
 	private TextMeshPro orientText;
 	private TextMeshPro modeText;
 	private TextMeshPro resText;
+	private TextMeshPro fpsText;
 	private TextMeshPro applyText;
 	private TextMeshPro backText;
 	private bool portrait; // 9:16, the Android phone shape the game was made for
 	private bool fullScreen;
 	private int resIndex;
+	private int fpsIndex;
+	private readonly List<int> fpsOptions = new List<int>(); // 0 = the monitor's own rate (VSync)
 	private readonly List<Resolution> resolutions = new List<Resolution>();
 
 	public Action onBack;
@@ -38,21 +41,25 @@ public class PortDisplaySettings : MonoBehaviour
 		PortDisplaySettings s = root.AddComponent<PortDisplaySettings>();
 		s.titleText = Text(group.Find("TitleText"));
 
-		// Rows are the original language row (orientation) plus two copies of it (mode, resolution).
+		// Rows are the original language row (orientation) plus three copies of it (mode, resolution, FPS), scaled to fit the panel.
 		foreach (string n in new[] { "ChangeLanguageLeft", "CurrentLanguage", "ChangeLanguageRight" })
 		{
 			Transform orig = group.Find(n);
-			foreach (string suffix in new[] { "Mode", "Res" })
+			Vector3 p = orig.localPosition;
+			Vector3 scale = orig.localScale * 0.85f;
+			string[] suffixes = { "", "Mode", "Res", "Fps" };
+			for (int i = 0; i < suffixes.Length; i++)
 			{
-				Transform copy = UnityEngine.Object.Instantiate(orig.gameObject, group).transform;
-				copy.name = orig.name + suffix;
-				copy.localPosition = orig.localPosition + new Vector3(0f, suffix == "Mode" ? 3f : -63f, 0f);
+				Transform row = i == 0 ? orig : UnityEngine.Object.Instantiate(orig.gameObject, group).transform;
+				row.name = orig.name + suffixes[i];
+				row.localPosition = p + new Vector3(0f, 98f - 58f * i, 0f);
+				row.localScale = scale;
 			}
-			orig.localPosition += new Vector3(0f, 70f, 0f);
 		}
 		s.orientText = Text(group.Find("CurrentLanguage"));
 		s.modeText = Text(group.Find("CurrentLanguageMode"));
 		s.resText = Text(group.Find("CurrentLanguageRes"));
+		s.fpsText = Text(group.Find("CurrentLanguageFps"));
 		Action flipOrient = () => { s.portrait = !s.portrait; s.FillResolutions(); s.ShowValues(); };
 		Action flipMode = () => { s.fullScreen = !s.fullScreen; s.ShowValues(); };
 		Click(group.Find("ChangeLanguageLeft"), flipOrient);
@@ -61,9 +68,11 @@ public class PortDisplaySettings : MonoBehaviour
 		Click(group.Find("ChangeLanguageRightMode"), flipMode);
 		Click(group.Find("ChangeLanguageLeftRes"), () => s.StepRes(-1));
 		Click(group.Find("ChangeLanguageRightRes"), () => s.StepRes(1));
+		Click(group.Find("ChangeLanguageLeftFps"), () => s.StepFps(-1));
+		Click(group.Find("ChangeLanguageRightFps"), () => s.StepFps(1));
 
 		Transform apply = group.Find("ResetDataBtn");
-		apply.localPosition += new Vector3(0f, -55f, 0f);
+		apply.localPosition += new Vector3(0f, -85f, 0f);
 		s.applyText = Text(apply);
 		Click(apply, () => s.Apply());
 		if (withBackButton)
@@ -112,6 +121,7 @@ public class PortDisplaySettings : MonoBehaviour
 		portrait = Screen.width < Screen.height;
 		fullScreen = Screen.fullScreen;
 		FillResolutions();
+		FillFps();
 		titleText.text = Language.Get("PORT_DISPLAY"); // Port-only texts live in Resources/languages/<LANG>_MENUS,GUI.txt
 		applyText.text = Language.Get("PORT_APPLY");
 		if (backText != null)
@@ -183,6 +193,58 @@ public class PortDisplaySettings : MonoBehaviour
 		orientText.text = Language.Get(portrait ? "PORT_PORTRAIT" : "PORT_LANDSCAPE");
 		modeText.text = Language.Get(fullScreen ? "PORT_FULLSCREEN" : "PORT_WINDOWED");
 		resText.text = resolutions[resIndex].width + " x " + resolutions[resIndex].height;
+		fpsText.text = fpsOptions[fpsIndex] == 0 ? Language.Get("PORT_FPS_MONITOR") : fpsOptions[fpsIndex] + " FPS";
+	}
+
+	// 30/60/120/144, only up to the monitor's rate (more frames than it shows only cost power and tear).
+	private void FillFps()
+	{
+		fpsOptions.Clear();
+		fpsOptions.Add(0);
+		int hz = Screen.currentResolution.refreshRate;
+		foreach (int f in new[] { 30, 60, 120, 144 })
+		{
+			if (f <= hz + 1 || hz <= 0)
+			{
+				fpsOptions.Add(f);
+			}
+		}
+		fpsIndex = Mathf.Max(0, fpsOptions.IndexOf(PlayerPrefs.GetInt(FpsKey, 0)));
+	}
+
+	private void StepFps(int d)
+	{
+		fpsIndex = (fpsIndex + d + fpsOptions.Count) % fpsOptions.Count;
+		ShowValues();
+	}
+
+	private const string FpsKey = "PortFps";
+
+	// Init, City and Challenge set Application.targetFrameRate = 60 when they load (a phone cap); they call this instead.
+	// On PC the VSync setting wins over targetFrameRate, so a cap needs VSync off, unless the monitor's rate is a multiple
+	// of it (60 on 60/120 Hz, 30 on 60 Hz): then VSync every n-th refresh gives even frame pacing and no tearing.
+	public static void ApplyFps()
+	{
+		int fps = PlayerPrefs.GetInt(FpsKey, 0);
+		string env = Environment.GetEnvironmentVariable("PORT_FPS"); // PORTDEBUG-TEMP: tests set the limit without touching the shared PlayerPrefs
+		if (env != null) fps = int.Parse(env);
+		int hz = Screen.currentResolution.refreshRate;
+		QualitySettings.vSyncCount = 1;
+		Application.targetFrameRate = -1;
+		if (fps == 0)
+		{
+			return;
+		}
+		for (int n = 1; n <= 4; n++)
+		{
+			if (Mathf.Abs(hz - fps * n) <= 1)
+			{
+				QualitySettings.vSyncCount = n;
+				return;
+			}
+		}
+		QualitySettings.vSyncCount = 0;
+		Application.targetFrameRate = fps;
 	}
 
 	private void StepRes(int d)
@@ -194,6 +256,9 @@ public class PortDisplaySettings : MonoBehaviour
 	private void Apply()
 	{
 		Screen.SetResolution(resolutions[resIndex].width, resolutions[resIndex].height, fullScreen); // Unity saves this itself
+		PlayerPrefs.SetInt(FpsKey, fpsOptions[fpsIndex]);
+		PlayerPrefs.Save();
+		ApplyFps();
 	}
 
 	// Screens lay themselves out for the orientation they load with (the port widens art only when landscape),
@@ -207,6 +272,8 @@ public class PortDisplaySettings : MonoBehaviour
 		GameObject go = new GameObject("@PortOrientationWatcher");
 		DontDestroyOnLoad(go);
 		go.AddComponent<OrientationWatcher>();
+		ApplyFps();
+		if (Environment.GetEnvironmentVariable("PORT_FPSLOG") != null) go.AddComponent<FpsLog>(); // PORTDEBUG-TEMP: tests read the real frame rate from the log
 		sceneLoadedPortrait = Screen.width < Screen.height;
 		SceneManager.sceneLoaded += (scene, mode) => sceneLoadedPortrait = Screen.width < Screen.height;
 	}
@@ -219,6 +286,25 @@ public class PortDisplaySettings : MonoBehaviour
 #else
 	private static bool ClipCursor(IntPtr rect) { return false; }
 #endif
+
+	private class FpsLog : MonoBehaviour // PORTDEBUG-TEMP
+	{
+		private int frames;
+		private float start = -1f;
+
+		private void Update()
+		{
+			if (start < 0f) { start = Time.realtimeSinceStartup; frames = 0; return; }
+			frames++;
+			float t = Time.realtimeSinceStartup - start;
+			if (t >= 5f)
+			{
+				Debug.Log("[PortFps] " + (frames / t).ToString("0.0") + " fps (setting " + PlayerPrefs.GetInt(FpsKey, 0) + ", vSync " + QualitySettings.vSyncCount + ", target " + Application.targetFrameRate + ", monitor " + Screen.currentResolution.refreshRate + " Hz, scene " + SceneManager.GetActiveScene().name + ")");
+				start = Time.realtimeSinceStartup;
+				frames = 0;
+			}
+		}
+	}
 
 	private class OrientationWatcher : MonoBehaviour
 	{

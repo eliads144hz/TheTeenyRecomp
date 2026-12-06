@@ -45,6 +45,12 @@ static class Program
 		// one setup at a time: every run shares the work folder (%LOCALAPPDATA%\TheTeenyRecomp Setup)
 		bool alone; one = new System.Threading.Mutex(true, "TheTeenyRecompSetup", out alone);
 		if (!alone) { MessageBox.Show("Another TheTeenyRecomp setup is already running. / Outra instalação do TheTeenyRecomp já está aberta."); return; }
+		if (args.Length >= 4 && args[0] == "--fast-install") // Setup.exe --fast-install <apk> <obb or -> <dir> [lang|-] [dxt]: the shell.zip path, no window
+		{
+			TextWriter con = Console.Out; // Fast redirects Console to its log while the converter runs
+			Pipeline.Fast(args[1], args[2] == "-" ? null : args[2], args[3], args.Length > 4 && args[4] != "-" ? args[4] : null, args.Length > 5 && args[5] == "dxt", con.WriteLine, v => { });
+			return;
+		}
 		if (args.Length >= 4 && args[0] == "--install") // Setup.exe --install <apk> <obb or -> <dir> [Unity.exe [lang]]
 		{
 			Pipeline.Run(args[1], args[2] == "-" ? null : args[2], args[3], args.Length > 4 ? args[4] : null, args.Length > 5 ? args[5] : null, Console.WriteLine, v => { });
@@ -107,6 +113,39 @@ static class T
 		{ "s3", new[] { "Preparando o projeto na Unity (a parte mais longa)", "Preparing the project in Unity (the longest part)", "Preparando el proyecto en Unity (la parte más larga)" } },
 		{ "s4", new[] { "Aplicando as mudanças do port", "Applying the port changes", "Aplicando los cambios del port" } },
 		{ "s5", new[] { "Montando o jogo e copiando para a pasta", "Building the game and copying it to the folder", "Armando el juego y copiándolo a la carpeta" } },
+		{ "t4f", new[] {
+			"• Instalação rápida: leva poucos minutos e não precisa de internet nem da Unity.\n• Deixe uns 4 GB livres durante a instalação.",
+			"• Quick install: it takes a few minutes and needs neither internet nor Unity.\n• Keep about 4 GB free during the installation.",
+			"• Instalación rápida: tarda pocos minutos y no necesita internet ni Unity.\n• Deja unos 4 GB libres durante la instalación." } },
+		{ "dxt", new[] {
+			"Texturas comprimidas (recomendado): o jogo fica com cerca de 1 GB e mais leve para PCs modestos. Desmarque para a qualidade máxima (cerca de 2,3 GB).",
+			"Compressed textures (recommended): the game takes about 1 GB and runs lighter on modest PCs. Untick for maximum quality (about 2.3 GB).",
+			"Texturas comprimidas (recomendado): el juego ocupa cerca de 1 GB y es más liviano en PC modestas. Desmarca para la máxima calidad (cerca de 2,3 GB)." } },
+		{ "upd", new[] {
+			"Atualização: o TheTeenyRecomp {0} desta pasta vai para a versão {1} (os arquivos antigos do jogo são trocados). O seu progresso fica salvo em Documentos e não é tocado.",
+			"Update: the TheTeenyRecomp {0} in this folder goes to version {1} (the old game files are replaced). Your progress is saved in Documents and is not touched.",
+			"Actualización: el TheTeenyRecomp {0} de esta carpeta pasa a la versión {1} (se reemplazan los archivos antiguos del juego). Tu progreso está guardado en Documentos y no se toca." } },
+		{ "updbtn", new[] { "Atualizar o jogo…", "Update the game…", "Actualizar el juego…" } },
+		{ "updpick", new[] {
+			"Escolha a pasta do TheTeenyRecomp instalado (a que tem o TeenyTitans.exe).",
+			"Choose the folder of the installed TheTeenyRecomp (the one with TeenyTitans.exe).",
+			"Elige la carpeta del TheTeenyRecomp instalado (la que tiene TeenyTitans.exe)." } },
+		{ "updnone", new[] {
+			"Não há um TheTeenyRecomp instalado nesta pasta (falta o TeenyTitans.exe ou a pasta TeenyTitans_Data).",
+			"There is no TheTeenyRecomp installed in this folder (TeenyTitans.exe or the TeenyTitans_Data folder is missing).",
+			"No hay un TheTeenyRecomp instalado en esta carpeta (falta TeenyTitans.exe o la carpeta TeenyTitans_Data)." } },
+		{ "updask", new[] {
+			"Encontrado: TheTeenyRecomp {0}.\nNova versão: {1}.\n\nInstalar a atualização? O seu progresso (save) é mantido.",
+			"Found: TheTeenyRecomp {0}.\nNew version: {1}.\n\nInstall the update? Your progress (save) is kept.",
+			"Encontrado: TheTeenyRecomp {0}.\nNueva versión: {1}.\n\n¿Instalar la actualización? Tu progreso (partida guardada) se mantiene." } },
+		{ "updsame", new[] {
+			"Este TheTeenyRecomp já está na versão {1}.\n\nReinstalar mesmo assim? O seu progresso (save) é mantido.",
+			"This TheTeenyRecomp is already at version {1}.\n\nReinstall anyway? Your progress (save) is kept.",
+			"Este TheTeenyRecomp ya está en la versión {1}.\n\n¿Reinstalar de todos modos? Tu progreso (partida guardada) se mantiene." } },
+		{ "update", new[] { "Atualizar", "Update", "Actualizar" } },
+		{ "f0", new[] { "Abrindo os arquivos do jogo", "Opening the game files", "Abriendo los archivos del juego" } },
+		{ "f1", new[] { "Convertendo o jogo para PC", "Converting the game for PC", "Convirtiendo el juego para PC" } },
+		{ "f2", new[] { "Copiando o jogo para a pasta", "Copying the game to the folder", "Copiando el juego a la carpeta" } },
 		{ "fail", new[] { "A instalação parou com um erro. O registro completo está em setup-log.txt, na pasta do jogo; mande esse arquivo junto se for pedir ajuda.", "Setup stopped with an error. The full log is in setup-log.txt in the game folder; send that file if you ask for help.", "La instalación se detuvo con un error. El registro completo está en setup-log.txt, en la carpeta del juego; envía ese archivo si pides ayuda." } },
 		{ "h6", new[] { "Pronto!", "All done!", "¡Listo!" } },
 		{ "done", new[] { "O Teeny Titans foi instalado. Divirta-se!", "Teeny Titans is installed. Have fun!", "Teeny Titans está instalado. ¡Diviértete!" } },
@@ -119,6 +158,9 @@ static class T
 		{ "unknown", new[] { "arquivo não reconhecido", "file not recognized", "archivo no reconocido" } },
 		{ "badver", new[] { "versão não suportada, use a 1.2.7", "unsupported version, use 1.2.7", "versión no soportada, usa la 1.2.7" } },
 		{ "modded", new[] { "APK modificado desconhecido", "unknown modified APK", "APK modificado desconocido" } },
+		{ "moddedok", new[] { "modificado (instalação rápida)", "modified (quick install)", "modificado (instalación rápida)" } },
+		{ "moddedfast", new[] { "arquivo modificado: só funciona na instalação rápida (shell.zip ao lado do Setup.exe)", "modified file: works only with the quick install (shell.zip next to Setup.exe)", "archivo modificado: solo funciona con la instalación rápida (shell.zip junto a Setup.exe)" } },
+		{ "gofigure", new[] { "este é o Teen Titans GO Figure! (2º jogo), ainda não suportado", "this is Teen Titans GO Figure! (the 2nd game), not supported yet", "este es Teen Titans GO Figure! (2º juego), aún no soportado" } },
 		{ "needobb", new[] { "falta o OBB", "the OBB is missing", "falta el OBB" } },
 	};
 
@@ -131,7 +173,7 @@ static class T
 class Package
 {
 	public string Path, Kind, Name, Error; // Kind: apk / obb; Name: package name in markers.json
-	public bool HasScenes;
+	public bool HasScenes, Modded; // Modded: a Teeny Titans 1.2.7 package with changed data (quick install only)
 }
 
 static class Identify
@@ -199,8 +241,12 @@ static class Identify
 					}
 					if (any && all) { p.Name = pkg.Key; return p; }
 				}
+				// not in the table: a modded copy of this game (same Unity version) works with the converter, not with the layer
 				ZipArchiveEntry ggm = z.GetEntry(Data + "globalgamemanagers");
-				p.Error = ggm == null && p.Kind == "apk" ? "unknown" : "modded";
+				string ver = UnityVersion(ggm ?? z.GetEntry(Data + "level1"));
+				if (ver == "2017.4.36f1") { p.Modded = true; p.Name = "modded"; }
+				else if (ver != null && ver.StartsWith("2018.")) p.Error = "gofigure";
+				else p.Error = ggm == null && p.Kind == "apk" ? "unknown" : "modded";
 			}
 		}
 		catch (Exception)
@@ -210,9 +256,24 @@ static class Identify
 		return p;
 	}
 
+	// the Unity version a SerializedFile header carries, e.g. "2017.4.36f1"
+	static string UnityVersion(ZipArchiveEntry e)
+	{
+		if (e == null) return null;
+		byte[] b = new byte[256];
+		using (Stream s = e.Open())
+		{
+			int n = 0, r;
+			while (n < b.Length && (r = s.Read(b, n, b.Length - n)) > 0) n += r;
+		}
+		System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(System.Text.Encoding.ASCII.GetString(b), "20[0-9][0-9]\\.[0-9]+\\.[0-9]+[abfp][0-9]+");
+		return m.Success ? m.Value : null;
+	}
+
 	public static string Describe(Package p, string lang)
 	{
 		T.Lang = lang;
+		if (p.Modded) return "✔ " + T.Get("moddedok") + " (" + p.Kind + ")";
 		return p.Error != null ? "✖ " + T.Get(p.Error) : "✔ " + p.Name + " (" + p.Kind + ")";
 	}
 }
@@ -230,7 +291,10 @@ class SetupForm : Form
 	readonly CheckBox hasUnity = new CheckBox();
 	readonly Label unityState = new Label();
 	readonly Label heading = new Label(), stepNo = new Label(), status = new Label(), stepNow = new Label(), failText = new Label();
-	readonly CheckBox agree = new CheckBox(), shortcut = new CheckBox { Checked = true };
+	readonly Label updNote = new Label { ForeColor = Color.Navy };
+	readonly Button updBtn = new Button();
+	readonly CheckBox agree = new CheckBox(), shortcut = new CheckBox { Checked = true }, dxt = new CheckBox { Checked = true };
+	readonly bool fast = Pipeline.ShellPack() != null; // shell.zip next to Setup.exe: the quick install (converter), else the Unity recipe
 	readonly ProgressBar bar = new ProgressBar();
 	readonly Font body = new Font("Segoe UI", 10.5f), bold = new Font("Segoe UI", 10.5f, FontStyle.Bold);
 	Package apkPkg, obbPkg;
@@ -247,6 +311,8 @@ class SetupForm : Form
 		f.ShowInTaskbar = false;
 		f.Show();
 		if (apkPath != null) f.apk.Text = apkPath;
+		string gameDir = Environment.GetEnvironmentVariable("SHOTS_DIR"); // self-check of the update note: an installed game folder
+		if (gameDir != null) f.dir.Text = gameDir;
 		f.agree.Checked = true;
 		for (int i = 0; i < f.pages.Length; i++)
 		{
@@ -302,7 +368,11 @@ class SetupForm : Form
 		Controls.Add(next);
 		Controls.Add(back);
 		AcceptButton = next;
-		dir.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp");
+		dir.Text = InstalledDir() ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp");
+		dir.TextChanged += (s, e) => { UpdNote(); if (page == 4) Go(4); };
+		updBtn.Bounds = new Rectangle(18, 520, 200, 36);
+		updBtn.Click += (s, e) => UpdateFlow();
+		Controls.Add(updBtn);
 		apk.TextChanged += (s, e) => Recheck();
 		obb.TextChanged += (s, e) => Recheck();
 		agree.CheckedChanged += (s, e) => { if (page == 2) next.Enabled = agree.Checked; };
@@ -316,6 +386,7 @@ class SetupForm : Form
 		foreach (Panel p in pages) p.Controls.Clear();
 		Text = T.Get("title");
 		back.Text = T.Get("back");
+		updBtn.Text = T.Get("updbtn");
 		LangNames[0] = T.Get("syslang");
 		if (gameLang < 0) gameLang = T.Lang == "en" ? 1 : T.Lang == "es" ? 3 : 2;
 
@@ -360,6 +431,23 @@ class SetupForm : Form
 
 		y = Para(4, T.Get("t4"), 0, bold) - 4;
 		y = Picker(4, dir, y, null) + 18;
+		if (fast)
+		{
+			y = Para(4, T.Get("t4f"), y);
+			dxt.Text = T.Get("dxt");
+			pages[4].Controls.Add(dxt); // first, so it measures with the page font
+			dxt.CheckAlign = ContentAlignment.TopLeft; dxt.TextAlign = ContentAlignment.TopLeft; // CheckBox only wraps when not AutoSize and tall enough
+			dxt.Bounds = new Rectangle(0, y, W, TextRenderer.MeasureText(dxt.Text, dxt.Font, new Size(W - 24, 0), TextFormatFlags.WordBreak).Height + 8);
+			pages[4].Controls.Add(updNote);
+			updNote.Bounds = new Rectangle(0, dxt.Bottom + 14, W, 64);
+			UpdNote();
+		}
+		else BuildUnity(y);
+		Build5to6();
+	}
+
+	void BuildUnity(int y)
+	{
 		y = Para(4, T.Get("t4b"), y);
 		// a Unity in a folder the setup does not search: the user points to it, and the install only starts if it is 2017.4.36f1
 		string known = Pipeline.KnownUnity();
@@ -374,8 +462,11 @@ class SetupForm : Form
 		hasUnity.CheckedChanged += (s, e) => UnityCheck();
 		unityExe.TextChanged += (s, e) => UnityCheck();
 		UnityCheck();
+	}
 
-		y = Para(5, T.Get("t5"), 0) + 4;
+	void Build5to6()
+	{
+		int y = Para(5, T.Get("t5"), 0) + 4;
 		stepNow.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
 		stepNow.Bounds = new Rectangle(0, y, W, 28);
 		bar.Bounds = new Rectangle(0, y + 34, W, 26);
@@ -445,6 +536,8 @@ class SetupForm : Form
 		if (obbPkg != null) lines.Add("OBB: " + Identify.Describe(obbPkg, T.Lang));
 		if (apkPkg != null && apkPkg.Error == null && !apkPkg.HasScenes && (obbPkg == null || obbPkg.Error != null))
 			lines.Add("✖ " + T.Get("needobb"));
+		if (!fast && (apkPkg != null && apkPkg.Modded || obbPkg != null && obbPkg.Modded))
+			lines.Add("✖ " + T.Get("moddedfast"));
 		status.Text = string.Join("\n", lines);
 		status.ForeColor = FilesOk() ? Color.ForestGreen : Color.Firebrick;
 		if (page == 1) next.Enabled = FilesOk();
@@ -464,6 +557,7 @@ class SetupForm : Form
 	bool FilesOk()
 	{
 		if (apkPkg == null || apkPkg.Error != null || apkPkg.Kind != "apk") return false;
+		if (!fast && (apkPkg.Modded || obbPkg != null && obbPkg.Modded)) return false; // the layer patches need the exact 1.2.7 files
 		return apkPkg.HasScenes || (obbPkg != null && obbPkg.Error == null && obbPkg.Kind == "obb");
 	}
 
@@ -476,8 +570,9 @@ class SetupForm : Form
 		heading.Text = T.Get("h" + page);
 		stepNo.Text = string.Format(T.Get("step"), page + 1, pages.Length);
 		back.Visible = page > 0 && page < 5;
+		updBtn.Visible = page == 0 && fast; // the update reuses the quick install (shell.zip)
 		next.Visible = page < 5 || failed;
-		next.Text = failed ? T.Get("close") : page == 4 ? T.Get("install") : T.Get("next");
+		next.Text = failed ? T.Get("close") : page == 4 ? T.Get(fast && Pipeline.IsInstalled(dir.Text) ? "update" : "install") : T.Get("next");
 		next.Enabled = page == 1 ? FilesOk() : page == 4 ? UnityOk() : page != 2 || agree.Checked;
 	}
 
@@ -504,8 +599,10 @@ class SetupForm : Form
 			try
 			{
 				// the OBB only with the original APK: the recomp APK has everything, and a recomp + OBB mix matches no layer base
-				Pipeline.Run(apk.Text, !apkPkg.HasScenes && obbPkg != null && obbPkg.Error == null ? obb.Text : null, dir.Text, hasUnity.Checked ? unityExe.Text : null, lang, Log,
-					v => BeginInvoke((Action)(() => bar.Value = v)));
+				string o = !apkPkg.HasScenes && obbPkg != null && obbPkg.Error == null ? obb.Text : null;
+				Action<int> prog = v => BeginInvoke((Action)(() => bar.Value = v));
+				if (fast) Pipeline.Fast(apk.Text, o, dir.Text, lang, dxt.Checked, Log, prog);
+				else Pipeline.Run(apk.Text, o, dir.Text, hasUnity.Checked ? unityExe.Text : null, lang, Log, prog);
 				BeginInvoke((Action)(() => Go(6)));
 			}
 			catch (Exception e)
@@ -514,6 +611,58 @@ class SetupForm : Form
 				BeginInvoke((Action)(() => { failed = true; failText.Text = T.Get("fail"); failText.ForeColor = Color.Firebrick; failText.Visible = true; Go(5); }));
 			}
 		}) { IsBackground = true }.Start();
+	}
+
+	void UpdNote()
+	{
+		string v = fast ? Pipeline.InstalledVersion(dir.Text) : null;
+		updNote.Visible = v != null;
+		if (v != null) updNote.Text = string.Format(T.Get("upd"), v, Pipeline.Version);
+	}
+
+	// "Update the game…" (page 0): pick the installed game, show its version, then reuse the APK/OBB and game language
+	// of that install (from its setup-log.txt and lang.txt) and go straight to the install page; else ask for the files.
+	void UpdateFlow()
+	{
+		string pick;
+		using (FolderBrowserDialog d = new FolderBrowserDialog { Description = T.Get("updpick"), SelectedPath = InstalledDir() ?? dir.Text })
+		{
+			if (d.ShowDialog(this) != DialogResult.OK) return;
+			pick = d.SelectedPath;
+		}
+		string v = Pipeline.InstalledVersion(pick);
+		if (v == null) { MessageBox.Show(this, T.Get("updnone"), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+		if (MessageBox.Show(this, string.Format(T.Get(v == Pipeline.Version ? "updsame" : "updask"), v, Pipeline.Version), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+		dir.Text = pick;
+		string logFile = Path.Combine(pick, "setup-log.txt");
+		if (File.Exists(logFile))
+			foreach (string line in File.ReadAllLines(logFile)) // the last install's lines win
+			{
+				int arrow = line.IndexOf(" -> ");
+				if (arrow < 5) continue;
+				string f = line.Substring(5, arrow - 5);
+				if (line.StartsWith("APK: ") && File.Exists(f)) apk.Text = f;
+				if (line.StartsWith("OBB: ") && File.Exists(f)) obb.Text = f;
+			}
+		string langFile = Path.Combine(pick, "TeenyTitans_Data", "lang.txt");
+		gameLang = File.Exists(langFile) ? Math.Max(0, Array.IndexOf(LangCodes, File.ReadAllText(langFile).Trim())) : 0;
+		agree.Checked = true; // accepted on the first install
+		Go(FilesOk() ? 4 : 1);
+	}
+
+	// the folder the desktop shortcut of an earlier install points to, if the game is still there
+	static string InstalledDir()
+	{
+		try
+		{
+			string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Teeny Titans.lnk");
+			if (!File.Exists(lnk)) return null;
+			Type t = Type.GetTypeFromProgID("WScript.Shell");
+			object l = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, Activator.CreateInstance(t), new object[] { lnk });
+			string d = Path.GetDirectoryName((string)l.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, l, null));
+			return Pipeline.IsInstalled(d) ? d : null;
+		}
+		catch (Exception) { return null; }
 	}
 
 	// desktop shortcut through the Windows Script Host (no extra reference needed)
@@ -529,6 +678,8 @@ class SetupForm : Form
 			Type lt = l.GetType();
 			lt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, l, new object[] { Path.Combine(dir.Text, "TeenyTitans.exe") });
 			lt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, l, new object[] { dir.Text });
+			string ico = Path.Combine(dir.Text, "TeenyTitans_Data", "icon.ico"); // the game icon from the player's own APK (Pipeline.Fast)
+			if (File.Exists(ico)) lt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, l, new object[] { ico + ",0" });
 			lt.InvokeMember("Save", BindingFlags.InvokeMethod, null, l, null);
 		}
 		catch (Exception e) { Log("shortcut: " + e.Message); }
@@ -549,13 +700,14 @@ static class Pipeline
 	{
 		string work = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp Setup");
 		string files = Path.Combine(work, "apk"), proj = Path.Combine(work, "p", "ExportedProject"), build = Path.Combine(work, "build");
-		if (!Directory.Exists(Path.Combine(Exe, "camada")) && !File.Exists(Path.Combine(Exe, "camada.zip"))) // checked first, not after an hour of work
-			throw new Exception("camada.zip não está ao lado do Setup.exe / is not next to Setup.exe (" + Exe + ")");
+		if (!Directory.Exists(Path.Combine(Exe, "layer")) && !File.Exists(Path.Combine(Exe, "layer.zip"))) // checked first, not after an hour of work
+			throw new Exception("layer.zip não está ao lado do Setup.exe / is not next to Setup.exe (" + Exe + ")");
 		// an import left by a run that stopped before the layer is reused when it came from the same APK/OBB (saves ~1 h)
 		string marker = Path.Combine(work, "p", "import-ok.txt"), id = Id(apk) + "|" + Id(obb);
 		bool reuse = File.Exists(marker) && File.ReadAllText(marker) == id && Directory.Exists(files);
 		foreach (string d in reuse ? new[] { build } : new[] { files, Path.Combine(work, "p"), build })
 			if (Directory.Exists(d)) Directory.Delete(d, true);
+		NeedSpace(work, dir, reuse ? 4 : 10, 2.5); // temp files (AssetRipper export + Unity import), then the game
 
 		log("1/6 Unity 2017.4.36f1");
 		unity = unity ?? FindUnity(work, log);
@@ -569,13 +721,13 @@ static class Pipeline
 		progress(60);
 
 		log("5/6 camada do port / port layer");
-		string layer = Path.Combine(Exe, "camada");
+		string layer = Path.Combine(Exe, "layer");
 		if (!Directory.Exists(layer))
 		{
-			layer = Path.Combine(work, "camada");
+			layer = Path.Combine(work, "layer");
 			if (Directory.Exists(layer)) Directory.Delete(layer, true);
-			ZipFile.ExtractToDirectory(Path.Combine(Exe, "camada.zip"), layer);
-			if (!File.Exists(Path.Combine(layer, "layer.json"))) layer = Path.Combine(layer, "camada"); // the release zip holds the camada folder itself
+			ZipFile.ExtractToDirectory(Path.Combine(Exe, "layer.zip"), layer);
+			if (!File.Exists(Path.Combine(layer, "layer.json"))) layer = Path.Combine(layer, "layer"); // the release zip holds the layer folder itself
 		}
 		if (!File.Exists(Path.Combine(layer, "layer.json"))) throw new Exception("camada incompleta / incomplete layer: " + layer);
 		File.Delete(marker); // the layer changes the project from here on: never reuse it after this point
@@ -597,6 +749,143 @@ static class Pipeline
 
 	static string Id(string f) { return f == null ? "-" : Path.GetFullPath(f) + "|" + new FileInfo(f).Length; }
 
+	public static string ShellPack() { string p = Path.Combine(Exe, "shell.zip"); return File.Exists(p) ? p : null; }
+
+	// Quick install (v1.1): the player's own APK/OBB data converted for the Windows player by tools/converter (built into
+	// this exe), plus the player from shell.zip (our build without any game data). No Unity, no AssetRipper, no internet.
+	public const string Version = "1.1.0";
+
+	// The version of the TheTeenyRecomp in a folder: from v1.1 on in TeenyTitans_Data/theteenyrecomp-version.txt; v1.0 wrote none.
+	public static string InstalledVersion(string dir)
+	{
+		if (!IsInstalled(dir)) return null;
+		try { return File.ReadAllText(Path.Combine(dir, "TeenyTitans_Data", "theteenyrecomp-version.txt")).Trim(); }
+		catch (Exception) { return "1.0.0"; }
+	}
+
+	public static bool IsInstalled(string dir)
+	{
+		try { return File.Exists(Path.Combine(dir, "TeenyTitans.exe")) && Directory.Exists(Path.Combine(dir, "TeenyTitans_Data")); }
+		catch (Exception) { return false; } // a half-typed path
+	}
+
+	// What an install puts in the game folder (setup-log.txt stays). Saves live in Documents\Teeny Titans, never here.
+	static readonly string[] GameFiles = { "TeenyTitans.exe", "UnityPlayer.dll", "WinPixEventRuntime.dll", "TeenyTitans_Data" };
+
+	public static void Fast(string apk, string obb, string dir, string lang, bool dxt, Action<string> log, Action<int> progress)
+	{
+		string shell = ShellPack(); if (shell == null) throw new Exception("shell.zip não está ao lado do Setup.exe / is not next to Setup.exe (" + Exe + ")");
+		// Update: build the new game beside the old one and swap at the end, so a failed run leaves the old game playable.
+		string final = dir;
+		if (IsInstalled(final))
+		{
+			foreach (Process p in Process.GetProcessesByName("TeenyTitans"))
+				try { if (Path.GetDirectoryName(p.MainModule.FileName).TrimEnd('\\').Equals(Path.GetFullPath(final).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) throw new Exception("feche o jogo antes de atualizar / close the game before updating"); }
+				catch (System.ComponentModel.Win32Exception) { }
+			log("atualizando o jogo de / updating the game in " + final);
+			dir = final.TrimEnd('\\') + ".update";
+			if (Directory.Exists(dir)) Directory.Delete(dir, true);
+		}
+		string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp Setup", "data");
+		if (Directory.Exists(data)) Directory.Delete(data, true);
+		NeedSpace(data, dir, 2.5, dxt ? 1.5 : 2.5); // the extracted APK/OBB data, then the converted game
+		Directory.CreateDirectory(dir);
+
+		log("1/3 extrair os dados do jogo / extract the game data");
+		foreach (string z in obb == null ? new[] { apk } : new[] { apk, obb }) // OBB last, as in the Unity recipe
+			using (ZipArchive a = ZipFile.OpenRead(Identify.Unwrap(z)))
+				foreach (ZipArchiveEntry e in a.Entries)
+				{
+					if (!e.FullName.StartsWith("assets/bin/Data/") || e.FullName.EndsWith("/")) continue;
+					string dst = Path.GetFullPath(Path.Combine(data, e.FullName.Substring(16)));
+					if (!dst.StartsWith(Path.GetFullPath(data))) continue; // zip-slip guard
+					Directory.CreateDirectory(Path.GetDirectoryName(dst)); e.ExtractToFile(dst, true);
+				}
+		progress(15);
+
+		log("2/3 converter / convert" + (dxt ? " (DXT)" : ""));
+		TextWriter old = Console.Out;
+		Console.SetOut(new LineWriter(l =>
+		{
+			log("   " + l.Trim());
+			string[] f = l.Trim().Split('/'); int a, b; // the converter's "1500/6201" progress lines
+			if (f.Length == 2 && int.TryParse(f[0], out a) && int.TryParse(f[1], out b) && b > 0) progress(15 + 70 * a / b);
+		}));
+		try
+		{
+			List<string> args = new List<string> { data, shell, dir }; if (dxt) args.Add("--dxt");
+			if (Converter.Run(args.ToArray()) != 0) throw new Exception("converter failed");
+		}
+		finally { Console.SetOut(old); }
+		progress(85);
+
+		log("3/3 copiar o jogo / copy the game");
+		using (ZipArchive a = ZipFile.OpenRead(shell))
+			foreach (ZipArchiveEntry e in a.Entries)
+			{
+				if (!e.FullName.StartsWith("player/") || e.FullName.EndsWith("/")) continue;
+				string dst = Path.GetFullPath(Path.Combine(dir, e.FullName.Substring(7)));
+				if (!dst.StartsWith(Path.GetFullPath(dir))) continue;
+				Directory.CreateDirectory(Path.GetDirectoryName(dst)); e.ExtractToFile(dst, true);
+			}
+		// boot.config and Mono's config files: byte-identical in every copy of the game, so taken from the player's own (not in shell.zip)
+		File.Copy(Path.Combine(data, "boot.config"), Path.Combine(dir, "TeenyTitans_Data", "boot.config"), true);
+		string etc = Path.Combine(data, "Managed", "etc", "mono");
+		foreach (string f in Directory.GetFiles(etc, "*", SearchOption.AllDirectories))
+		{
+			string dst = Path.Combine(dir, "TeenyTitans_Data", "Mono", "etc", "mono", f.Substring(etc.Length + 1));
+			Directory.CreateDirectory(Path.GetDirectoryName(dst)); File.Copy(f, dst, true);
+		}
+		using (ZipArchive a = ZipFile.OpenRead(apk)) // shortcut icon: the game's own icon from the player's APK, wrapped as a PNG-in-ICO
+		{
+			foreach (ZipArchiveEntry v in a.Entries) // the intro and logo videos: the game plays them from StreamingAssets/Videos
+				if (v.FullName.StartsWith("assets/Videos/") && v.FullName.EndsWith(".mp4"))
+				{
+					string dst = Path.Combine(dir, "TeenyTitans_Data", "StreamingAssets", "Videos", Path.GetFileName(v.FullName));
+					Directory.CreateDirectory(Path.GetDirectoryName(dst)); v.ExtractToFile(dst, true);
+				}
+			ZipArchiveEntry e = a.GetEntry("res/drawable-xxxhdpi-v4/app_icon.png");
+			if (e != null)
+				using (Stream s = e.Open())
+				{
+					MemoryStream png = new MemoryStream(); s.CopyTo(png); byte[] b = png.ToArray();
+					int w = b[16] << 24 | b[17] << 16 | b[18] << 8 | b[19], h = b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23]; // PNG IHDR, big-endian
+					MemoryStream ico = new MemoryStream(); BinaryWriter bw = new BinaryWriter(ico);
+					bw.Write((short)0); bw.Write((short)1); bw.Write((short)1);
+					bw.Write((byte)(w >= 256 ? 0 : w)); bw.Write((byte)(h >= 256 ? 0 : h)); bw.Write((byte)0); bw.Write((byte)0);
+					bw.Write((short)1); bw.Write((short)32); bw.Write(b.Length); bw.Write(22); bw.Write(b);
+					File.WriteAllBytes(Path.Combine(dir, "TeenyTitans_Data", "icon.ico"), ico.ToArray());
+				}
+		}
+		File.WriteAllText(Path.Combine(dir, "TeenyTitans_Data", "debug.txt"), "false\n"); // same as scripts/build.sh
+		File.WriteAllText(Path.Combine(dir, "TeenyTitans_Data", "theteenyrecomp-version.txt"), Version);
+		string langFile = Path.Combine(dir, "TeenyTitans_Data", "lang.txt"); // read by Language.Setup (port-only); none = Windows language
+		if (lang != null) File.WriteAllText(langFile, lang); else if (File.Exists(langFile)) File.Delete(langFile);
+		Directory.Delete(data, true);
+		if (dir != final)
+		{
+			foreach (string n in GameFiles)
+			{
+				string prev = Path.Combine(final, n);
+				if (Directory.Exists(prev)) Directory.Delete(prev, true); else if (File.Exists(prev)) File.Delete(prev);
+				string fresh = Path.Combine(dir, n);
+				if (Directory.Exists(fresh)) Directory.Move(fresh, prev); else if (File.Exists(fresh)) File.Move(fresh, prev);
+			}
+			Directory.Delete(dir, true);
+			dir = final;
+		}
+		progress(100);
+		log("OK -> " + Path.Combine(dir, "TeenyTitans.exe"));
+	}
+
+	class LineWriter : TextWriter // the converter's Console lines -> the setup log
+	{
+		readonly Action<string> f;
+		public LineWriter(Action<string> f) { this.f = f; }
+		public override System.Text.Encoding Encoding { get { return System.Text.Encoding.UTF8; } }
+		public override void WriteLine(string s) { f(s); }
+	}
+
 	static void Import(string apk, string obb, string unity, string work, string files, string proj, Action<string> log, Action<int> progress)
 	{
 		log("2/6 extrair o APK / extract the APK");
@@ -609,10 +898,32 @@ static class Pipeline
 		if (!File.Exists(Path.Combine(ripper, "AssetRipper.GUI.Free.exe")))
 			ZipFile.ExtractToDirectory(Fetch("AssetRipper_win_x64.zip", RipperUrl, RipperSha, work, log), ripper);
 		Rip(Path.Combine(ripper, "AssetRipper.GUI.Free.exe"), files, Path.GetDirectoryName(proj), Path.Combine(work, "assetripper.log"), log);
+		DiskFullCheck(Path.Combine(work, "assetripper.log")); // AssetRipper skips files it cannot write and still ends "OK"
 		progress(35);
 
 		log("4/6 Unity 2017.4.36f1: importar / import");
 		RunUnity(unity, proj, null, Path.Combine(work, "unity-import.log"), log);
+		DiskFullCheck(Path.Combine(work, "unity-import.log")); // its exit code is 1 anyway (the raw scripts do not compile)
+	}
+
+	// A full disk during the export or the import leaves a project with missing files; it must never be marked reusable.
+	static void DiskFullCheck(string logFile)
+	{
+		if (File.Exists(logFile) && System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(logFile), "not enough space on the disk|disk full|ERROR_DISK_FULL", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+			throw new IOException("disco cheio durante a instalação: libere espaço e rode de novo / the disk got full during the install: free some space and run again (" + logFile + ")");
+	}
+
+	// Checked before any work: the temp folder (LocalAppData) and the game folder may be on different drives.
+	static void NeedSpace(string work, string dir, double workGb, double gameGb)
+	{
+		string a = Path.GetPathRoot(Path.GetFullPath(work)), b = Path.GetPathRoot(Path.GetFullPath(dir));
+		foreach (KeyValuePair<string, double> need in a.Equals(b, StringComparison.OrdinalIgnoreCase)
+			? new Dictionary<string, double> { { a, workGb + gameGb } } : new Dictionary<string, double> { { a, workGb }, { b, gameGb } })
+		{
+			double free = new DriveInfo(need.Key).AvailableFreeSpace / 1e9;
+			if (free < need.Value)
+				throw new IOException(string.Format("espaço insuficiente em {0}: {1:0.0} GB livres, precisa de uns {2:0} GB / not enough disk space on {0}: {1:0.0} GB free, about {2:0} GB needed", need.Key, free, need.Value));
+		}
 	}
 
 	static void Unzip(string zip, string to)

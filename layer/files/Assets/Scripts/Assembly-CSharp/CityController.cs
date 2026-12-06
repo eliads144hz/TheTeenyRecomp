@@ -308,7 +308,7 @@ public class CityController : MonoBehaviour
 	private void Awake()
 	{
 		_instance = this;
-		Application.targetFrameRate = 60;
+		PortDisplaySettings.ApplyFps(); // port: the player's FPS choice (Display screen) instead of a fixed 60
 		Physics.IgnoreLayerCollision(LayerMask.NameToLayer("Default"), LayerMask.NameToLayer("Default"), false);
 		PauseManager.instance.isEnabled = true;
 		PauseManager.instance.Resume();

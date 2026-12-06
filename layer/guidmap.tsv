@@ -13329,12 +13329,14 @@ Assets/Scripts/Assembly-UnityScript/FixGUITextJS.cs	1a7aac1d21565f1c20cfc7e3c67e
 Assets/Scripts/Assembly-UnityScript/TapJS_Breaker.cs	0013d49983fc4c134779a737cea65d0f
 Assets/Scripts/Assembly-UnityScript/TapJS_Spawner.cs	12606a8ef6e1c76d36c00a2b9999a5d8
 Assets/Scripts/Port/PortCulture.cs	7735ae7fd003904469a99af4b4debabb
+Assets/Scripts/Port/PortDataFixes.cs	245793e62433cb3419b9660b29f6929a
 Assets/Scripts/Port/PortDebugDump.cs	3b81f693c7765954ebdaed5b54baeb46
 Assets/Scripts/Port/PortDisplaySettings.cs	c3570e069f5a299479faf75797588223
 Assets/Scripts/Port/PortFlags.cs	07508e2ef582ad74e84890cd758a8d79
 Assets/Scripts/Port/PortInputLog.cs	23b150eef6544e84ebfe6e14fd931c7c
 Assets/Scripts/Port/PortKeyMove.cs	711b2b53ba935424ca19db766384a9f3
 Assets/Scripts/Port/PortPointer.cs	68211c176d392be4082cdb29800e1946
+Assets/Scripts/Port/PortSceneDump.cs	dd87fe40645f9b3408321fd3c973a894
 Assets/Scripts/Port/PortWiden.cs	608ad769d91eed14d88e38c314c94d77
 Assets/Scripts/PortDebug/ArabicSupport.cs	3c2fc8827c876c544a8335742d18842b
 Assets/Scripts/PortDebug/DOTweenAudioShortcuts.cs	3c3b9008e89b91f4daf933d24deab93d
