@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 // Port-only: the port's edits to scene and prefab data, applied in code. The quick install (Setup) uses the scenes and
 // prefabs of the player's own APK unchanged, so these values must not live only in the Unity project's data.
-// List taken from a runtime dump of both builds (PortSceneDump); values the APK version itself changed are not here.
+// List taken from a runtime dump of both builds (the PortSceneDump tool, removed in v1.2); values the APK version itself changed are not here.
 public static class PortDataFixes
 {
 	private static readonly Rule[] Rules =
@@ -75,6 +75,7 @@ public static class PortDataFixes
 		foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
 		{
 			string path = Path(t);
+			UnstretchCamera(t, path);
 			foreach (Rule r in Rules)
 			{
 				if ((r.scene == null || r.scene == scene) && path.EndsWith("/" + r.suffix, StringComparison.Ordinal))
@@ -88,6 +89,26 @@ public static class PortDataFixes
 						Debug.LogWarning("[PortDataFixes] " + path + ": " + e.Message);
 					}
 				}
+			}
+		}
+	}
+
+	// Some APK versions set GUI cameras (GUICamera2: city dialogues, Titan Tower, pre-battle) to StretchToFit, which only
+	// distorts a little on a phone but stretched the dialogue art ~2.4x sideways in landscape (Reddit report, 08/12).
+	// Fit the visible area instead, as the other APK version does; tk2d then scales both axes evenly.
+	private static void UnstretchCamera(Transform t, string path)
+	{
+		tk2dCamera cam = t.GetComponent<tk2dCamera>();
+		if (cam == null || cam.resolutionOverride == null)
+		{
+			return;
+		}
+		foreach (tk2dCameraResolutionOverride o in cam.resolutionOverride)
+		{
+			if (o.autoScaleMode == tk2dCameraResolutionOverride.AutoScaleMode.StretchToFit)
+			{
+				o.autoScaleMode = tk2dCameraResolutionOverride.AutoScaleMode.FitVisible;
+				Debug.Log("[PortDataFixes] StretchToFit -> FitVisible: " + path + " (" + o.name + ")");
 			}
 		}
 	}

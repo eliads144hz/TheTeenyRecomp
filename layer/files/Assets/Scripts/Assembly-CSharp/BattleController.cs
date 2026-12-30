@@ -416,7 +416,6 @@ public class BattleController : MonoBehaviour
 
 	private void Awake()
 	{
-		if (System.Environment.GetEnvironmentVariable("PORT_BATTLE_NOTUT") != null) { Player.instance.SetTrigger("tutorialFirstBattle"); Player.instance.SetTrigger("tutorialSecondBattle"); } // PORTDEBUG-TEMP
 		instance = this;
 		if (pauseButton == null)
 		{
@@ -470,7 +469,6 @@ public class BattleController : MonoBehaviour
 		if (GameManager.instance.battleArenaDatabase.arenas.Count > 0)
 		{
 			BattleArenaData arena = null;
-			if (System.Environment.GetEnvironmentVariable("PORT_BATTLE_ARENA") != null) testBattleArena = int.Parse(System.Environment.GetEnvironmentVariable("PORT_BATTLE_ARENA")); // PORTDEBUG-TEMP
 			if (testBattleArena >= 0)
 			{
 				arena = GameManager.instance.battleArenaDatabase.GetArenaByUID(testBattleArena);
@@ -505,8 +503,6 @@ public class BattleController : MonoBehaviour
 		{
 			enemyTeam = battleDefinition.enemyTeam;
 		}
-		PortTestTeam("PORT_BATTLE_PLAYER", ref playerTeam); // PORTDEBUG-TEMP
-		PortTestTeam("PORT_BATTLE_ENEMY", ref enemyTeam); // PORTDEBUG-TEMP
 		int len = Mathf.Max(playerTeam.Count, enemyTeam.Count);
 		for (int i = 0; i < len; i++)
 		{
@@ -524,10 +520,6 @@ public class BattleController : MonoBehaviour
 				}
 				pc.tempAttackBonus = 0;
 				pc.attackModifier = 1f;
-				UnityEngine.Debug.Log("[PortTeamBoost] " + pc.characterDefinition.uid + " hp=" + pc.hitPoints + "/" + pc.maxHitPoints + " hpBoost=" + pc.hitPointsTeamBoost + " stat=" + (battleDefinition != null ? battleDefinition.playerStatTeamBoosted + "+" + battleDefinition.playerStatTeamBoostAmount + " n=" + battleDefinition.playerCharactersTeamBoosted.Count : "none")); // PORTDEBUG-TEMP (10.0d)
-				if (System.Environment.GetEnvironmentVariable("PORT_SHINY_RANK") != null) { pc.shinyRank = int.Parse(System.Environment.GetEnvironmentVariable("PORT_SHINY_RANK")); } // PORTDEBUG-TEMP (10.0k): force the gold rank of the player figures
-				if (System.Environment.GetEnvironmentVariable("PORT_BATTLE_PLAYER_HP") != null) { pc.hitPoints = int.Parse(System.Environment.GetEnvironmentVariable("PORT_BATTLE_PLAYER_HP")); } // PORTDEBUG-TEMP (10.2d): lose fast
-				if (System.Environment.GetEnvironmentVariable("PORT_BATTLE_ENEMY_HP") != null) { pc.hitPointsTempIncrease = 5000; pc.attackTempIncrease = 500; pc.hitPoints = pc.maxHitPoints; } // PORTDEBUG-TEMP
 				if (pc.modChip != null)
 				{
 					pc.modChipSlot.PrepareChipForBattle(this, playerActionMeter);
@@ -555,7 +547,6 @@ public class BattleController : MonoBehaviour
 				_enemyParty.Add(enemyTeam[i]);
 				Character ec = _enemyParty[i];
 				ec.hitPoints = GameManager.instance.gameSettings.easyBattles ? 1 : ec.maxHitPoints;
-				if (System.Environment.GetEnvironmentVariable("PORT_BATTLE_ENEMY_HP") != null) { ec.hitPoints = int.Parse(System.Environment.GetEnvironmentVariable("PORT_BATTLE_ENEMY_HP")); ec.attackModifier = 0f; } // PORTDEBUG-TEMP
 				if (ec.modChip != null)
 				{
 					ec.modChipSlot.PrepareChipForBattle(this, enemyActionMeter);
@@ -588,7 +579,6 @@ public class BattleController : MonoBehaviour
 		{
 			ObjectPool.instance.AddType(key, characterCounts[key]);
 		}
-		UnityEngine.Debug.Log("[PortBattle] start hasDef=" + (battleDefinition != null) + " player=[" + string.Join(", ", _playerParty.ConvertAll((Character c) => c.characterDefinition.characterName + "#" + c.characterDefinition.uid + " " + c.hitPoints + "/" + c.maxHitPoints + " " + c.characterDefinition.battleCharacterPath).ToArray()) + "] enemy=[" + string.Join(", ", _enemyParty.ConvertAll((Character c) => c.characterDefinition.characterName + "#" + c.characterDefinition.uid + " " + c.hitPoints + "/" + c.maxHitPoints + " " + c.characterDefinition.battleCharacterPath).ToArray()) + "]"); // PORTDEBUG-TEMP
 		_playerCharacter = ObjectPool.GetObject<BattleCharacter>(Path.GetFileNameWithoutExtension(_playerParty[0].characterDefinition.battleCharacterPath), Vector3.zero, true);
 		_playerCharacter.character = _playerParty[0];
 		_playerCharacter.character.DeathCharacter += HandleOnDeathCharacter;
@@ -619,39 +609,11 @@ public class BattleController : MonoBehaviour
 		{
 			enemyActionMeter.gameObject.AddComponent<PlayerAI_HoodedHood>();
 		}
-		if (System.Environment.GetEnvironmentVariable("PORT_PLAYER_AI") != null) playerActionMeter.gameObject.AddComponent<PlayerAI>(); // PORTDEBUG-TEMP (10.2d): the player's side fights by itself
 		playerActionMeter.gameObject.SetActive(false);
 		enemyActionMeter.gameObject.SetActive(false);
 		playerPortraits.gameObject.SetActive(false);
 		enemyPortraits.gameObject.SetActive(false);
 		StartCoroutine(BattleIntro());
-	}
-
-	// PORTDEBUG-TEMP (10.0h): env PORT_FLIP_INTRO=1 pauses during the intro countdown and flips the window to portrait,
-	// as the user did from the pause's Display screen (once per run).
-	private static bool portFlipped; // PORTDEBUG-TEMP
-	private IEnumerator PortFlipDuringIntro() // PORTDEBUG-TEMP
-	{
-		yield return new WaitForSecondsRealtime(0.8f);
-		PauseManager.instance.Pause();
-		UnityEngine.Debug.Log("[PortFlip] paused=" + PauseManager.instance.isPaused + " enabled=" + PauseManager.instance.isEnabled + " timeScale=" + Time.timeScale);
-		yield return new WaitForSecondsRealtime(1f);
-		Screen.SetResolution(540, 960, false);
-	}
-
-	// PORTDEBUG-TEMP: env PORT_BATTLE_PLAYER / PORT_BATTLE_ENEMY = comma list of character names or uids, replaces that team.
-	private static void PortTestTeam(string env, ref List<Character> team)
-	{
-		string v = System.Environment.GetEnvironmentVariable(env);
-		if (string.IsNullOrEmpty(v)) return;
-		List<Character> t = new List<Character>();
-		foreach (string n in v.Split(','))
-		{
-			CharacterDefinition d = GameManager.instance.characterDatabase.characters.Find((CharacterDefinition x) => x.characterName == n || x.uid.ToString() == n);
-			if (d != null) t.Add(new Character(1000 + t.Count, d));
-			else UnityEngine.Debug.Log("[PortBattle] unknown character " + n);
-		}
-		team = t;
 	}
 
 	private void OnDestroy()
@@ -738,6 +700,7 @@ public class BattleController : MonoBehaviour
 	{
 		blackFade.uiItem.OnDown -= HandleOnBlackFadeDown;
 		blackFade.FadeTo(0f, 0.2f, null);
+		if (timeScaleWhenAbilityPaused == 0f && Time.timeScale > 0f) timeScaleWhenAbilityPaused = Time.timeScale; // Port-only: softlock guard (TT2 K3 29/12): a long press while a tutorial held time at 0, then the tutorial unfroze it; don't restore its 0
 		Time.timeScale = ((DOTween.Play("deathTime") >= 1) ? timeScaleWhenAbilityPaused : 1f);
 		GFAudioManager.instance.UnPauseGroup(GFAudioManager.SFX_GROUP);
 		Vector3 position = playerActionMeter.buttonContainer.position;
@@ -831,7 +794,6 @@ public class BattleController : MonoBehaviour
 		{
 			battleCountdown.Init(GameManager.instance.gameSettings.GetSoundSetForCharacter(battleDefinition.countdownCharacterUID));
 		}
-		if (System.Environment.GetEnvironmentVariable("PORT_FLIP_INTRO") == "1" && !portFlipped) { portFlipped = true; StartCoroutine(PortFlipDuringIntro()); } // PORTDEBUG-TEMP (10.0h)
 		playerBattleCamera.animator.runtimeAnimatorController = battleSpawnAnimController;
 		AnimationEvent evt = new AnimationEvent();
 		evt.stringParameter = "fullscreen";
@@ -1105,7 +1067,6 @@ public class BattleController : MonoBehaviour
 	[DebuggerHidden]
 	private IEnumerator PlayCharacterSwap(Character character, bool isPlayer)
 	{
-		UnityEngine.Debug.Log("[PortBattle] swap " + (isPlayer ? "player" : "enemy") + " -> " + character.characterDefinition.characterName + " hp=" + character.hitPoints); // PORTDEBUG-TEMP
 		StartWaiting();
 		if (isPlayer)
 		{
@@ -1367,7 +1328,6 @@ public class BattleController : MonoBehaviour
 
 	private void HandleDeathCharacter(Character character, bool fromEvent)
 	{
-		UnityEngine.Debug.Log("[PortBattle] death " + character.characterDefinition.characterName + " fromEvent=" + fromEvent); // PORTDEBUG-TEMP
 		UnityEngine.Debug.Log(string.Format("{0} has died.   From Event?: {1}   Player Action Meter paused?: {2}   Enemy Action Meter paused?: {3}", character.characterDefinition.characterName, fromEvent, playerActionMeter.isPaused, enemyActionMeter.isPaused));
 		if (fromEvent && (playerActionMeter.isPaused || enemyActionMeter.isPaused) && _waiting)
 		{
@@ -1429,7 +1389,6 @@ public class BattleController : MonoBehaviour
 		bool flag = battleCharacter == _enemyCharacter;
 		ReturnBattleCharacterToPool(battleCharacter);
 		battleResult = new BattleResult(flag);
-		UnityEngine.Debug.Log("[PortBattle] end victory=" + flag); // PORTDEBUG-TEMP
 		if (flag)
 		{
 			victoryScreen.Init(Player.instance, battleDefinition);

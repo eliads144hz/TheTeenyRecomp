@@ -60,7 +60,6 @@ public class Tutorial_Battle_Part1 : MonoBehaviour
 			yield return null;
 		}
 		battleController.BattleEnded += HandleBattleEnded;
-		UnityEngine.Debug.Log("[PortTut] Tutorial_Battle_Part1 running"); // PORTDEBUG-TEMP
 		AbilityButton abilityButton = battleController.playerActionMeter.abilityButtons[1];
 		while (!abilityButton.isActivated)
 		{
@@ -99,7 +98,7 @@ public class Tutorial_Battle_Part1 : MonoBehaviour
 		{
 			yield return null;
 		}
-		while (!Input.GetMouseButtonDown(0));
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())); // Port-only: PortPointer + Enter/Space/pad A (PortKeys.Confirm) instead of raw Input
 		ObjectPool.PoolObject(popup.gameObject, false);
 		Time.timeScale = 1f;
 		GFAudioManager.instance.UnPauseGroup(GFAudioManager.SFX_GROUP);
@@ -130,6 +129,7 @@ public class Tutorial_Battle_Part1 : MonoBehaviour
 		}
 		battleController.playerActionMeter.isEnabled = false;
 		yield return new WaitForSeconds(1f);
+		if (battleController.battleEnded) yield break; // Port-only: softlock guard (E3): never freeze time (or leave pause off) over the victory/defeat screen
 		PauseManager.instance.isEnabled = false;
 		Time.timeScale = 0f;
 		GFAudioManager.instance.PauseGroup(GFAudioManager.SFX_GROUP);
@@ -165,15 +165,23 @@ public class Tutorial_Battle_Part1 : MonoBehaviour
 			BattleObjectManager.instance.SpawnedCoins -= coinsSpawnedDelegate;
 		};
 		BattleObjectManager.instance.SpawnedCoins += coinsSpawnedDelegate;
-		yield return new WaitWhile(() => !coinsSpawned);
+		yield return new WaitWhile(() => !coinsSpawned && !battleController.battleEnded); // Port-only (TT2 B3): a battle that ends first must not wait forever
 		List<CoinPickup> allCoins = BattleObjectManager.instance.GetAllObjects<CoinPickup>();
 		for (int l = 0; l < allCoins.Count; l++)
 		{
 			allCoins[l].boxCollider2D.enabled = false;
 		}
-		while (battleController.waiting)
+		while (battleController.waiting && !battleController.battleEnded)
 		{
 			yield return null;
+		}
+		if (battleController.battleEnded || allCoins.Count == 0) // Port-only (TT2 B3): never freeze time over the victory/defeat screen
+		{
+			BattleObjectManager.instance.SpawnedCoins -= coinsSpawnedDelegate;
+			BattleObjectManager.instance.ResetSpawnChances();
+			BattleObjectManager.instance.spawnChanceTofu = 0f;
+			PauseManager.instance.isEnabled = true;
+			yield break;
 		}
 		PauseManager.instance.isEnabled = false;
 		Time.timeScale = 0f;
@@ -189,7 +197,7 @@ public class Tutorial_Battle_Part1 : MonoBehaviour
 		{
 			yield return null;
 		}
-		while (!Input.GetMouseButtonDown(0));
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())); // Port-only: PortPointer + Enter/Space/pad A (PortKeys.Confirm) instead of raw Input
 		TutorialManager.RemoveTutorialHands();
 		TutorialManager.RemoveAllPopups();
 		BattleObjectManager.instance.ResetSpawnChances();
@@ -210,7 +218,6 @@ public class Tutorial_Battle_Part1 : MonoBehaviour
 	private void HandleBattleEnded()
 	{
 		battleController.BattleEnded -= HandleBattleEnded;
-		UnityEngine.Debug.Log("[PortTut] Tutorial_Battle_Part1 battle ended"); // PORTDEBUG-TEMP
 		for (int i = 0; i < battleController.playerParty.Count; i++)
 		{
 			battleController.playerParty[i].luckModifier = 0f;

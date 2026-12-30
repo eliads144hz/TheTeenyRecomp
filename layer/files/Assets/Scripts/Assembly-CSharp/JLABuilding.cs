@@ -49,37 +49,6 @@ public class JLABuilding : MonoBehaviour
 		cityEvent.EventEnabled += HandleCityEventEnabled;
 		cityEvent.animator = animator;
 		yield return new WaitForEndOfFrame();
-		if (!portJlaStarted && System.Environment.GetEnvironmentVariable("PORT_JLA") != null) { portJlaStarted = true; StartCoroutine(PortEnterJla()); } // PORTDEBUG-TEMP
-	}
-
-	// PORTDEBUG-TEMP (J1): env PORT_JLA=1 marks mission 13 (the JLA unlock, CityEvent.activeOnCompletedMissionUID) completed in
-	// the test save and taps the building through CityEvent's own click path (walk there, load "Challenge"), once per run.
-	private static bool portJlaStarted; // PORTDEBUG-TEMP
-	private IEnumerator PortEnterJla() // PORTDEBUG-TEMP
-	{
-		if (Player.instance.GetMissionCompletedData(13) == null)
-		{
-			MissionCompletedData done = new MissionCompletedData();
-			done.uid = 13;
-			done.dayCompleted = Player.instance.currentDay;
-			Player.instance.completedMissions.Add(done);
-		}
-		cityEvent.ForceCheckShouldEnable();
-		string level = System.Environment.GetEnvironmentVariable("PORT_JLA_LEVEL"); // PORTDEBUG-TEMP
-		if (level != null) { SaveUtility.SetInt("PLAYER_JUSTICE_LEVEL", int.Parse(level), true); SaveUtility.SetInt("GAME_PLAYED_CHALLENGE_INTRO", 1, true); } // PORTDEBUG-TEMP
-		if (System.Environment.GetEnvironmentVariable("PORT_JLA_WIN") != null) // PORTDEBUG-TEMP: fake a won easy challenge
-		{
-			SaveUtility.SetInt("GAME_PLAYED_CHALLENGE_INTRO", 1, true);
-			ChallengeModeManager.modeDefinition = GameManager.instance.challengeModeDatabase.items[0];
-			ChallengeModeManager.currentModeValues = ChallengeModeManager.modeDefinition.easyModeValues;
-			ChallengeModeManager.challengeModeHard = false;
-			ChallengeModeManager.challengeWon = true;
-			string points = System.Environment.GetEnvironmentVariable("PORT_JLA_POINTS");
-			if (points != null) SaveUtility.SetInt("PLAYER_JUSTICE_POINTS", int.Parse(points), true);
-		}
-		yield return new WaitForSeconds(4f);
-		UnityEngine.Debug.Log("[PortJLA] tap building");
-		cityEvent.interactionFunction();
 	}
 
 	private void OnDestroy()

@@ -179,12 +179,7 @@ public class PreBattleController : MonoBehaviour
 		yield return Resources.UnloadUnusedAssets();
 		yield return new WaitForSeconds(1.5f);
 		teamSelectScreen.preBattleParty.EnableButtons(true);
-		if (System.Environment.GetEnvironmentVariable("PORT_FLIP_INTRO") == "prebattle" && !portFlipped) { portFlipped = true; Screen.SetResolution(540, 960, false); yield break; } // PORTDEBUG-TEMP (10.0h): flip during pre-battle, once
-		if (System.Environment.GetEnvironmentVariable("PORT_FLIP_INTRO") == "prebattle-mode" && !portFlipped) { portFlipped = true; while (ChallengeModeManager.modeDefinition == null) yield return null; yield return new WaitForSeconds(3f); UnityEngine.Debug.Log("[PortFlip] mode=" + ChallengeModeManager.modeDefinition.challengeModeType); Screen.SetResolution(540, 960, false); yield break; } // PORTDEBUG-TEMP (10.0h): flip after the JLA roulette picked its mode, once
-		if (teamSelectScreen.preBattleParty.PortPlaceTeam()) { yield return new WaitForSeconds(3f); while (battleDefinition.type == BattleType.Challenge && ChallengeModeManager.modeDefinition == null) yield return null; HandleOnGoClick(); } // PORTDEBUG-TEMP (10.0d)
 	}
-
-	private static bool portFlipped; // PORTDEBUG-TEMP (10.0h)
 
 	private void HandleExitClick()
 	{

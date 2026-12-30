@@ -4,9 +4,9 @@ Shader "Unlit/Texture_color" {
 		_Color ("Main Color", Color) = (1,1,1,1)
 	}
 	SubShader {
-		Tags { "Queue"="Geometry" "IgnoreProjector"="True" "RenderType"="TransparentCutout" }
+		Tags { "Queue"="Geometry" "IgnoreProjector"="True" "RenderType"="Opaque" }
 		Pass {
-			Cull Off Lighting Off Offset 1, 1
+			Cull Back Lighting Off // K3 k15: original GLES program / render state
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
@@ -21,7 +21,7 @@ v2f vert(a2v v) {
 }
 fixed3 tint(fixed3 c) { return lerp(c, _TintColor.rgb, _TintColor.a); }
 
-fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv) * _Color; clip(c.a - 0.5); return c; }
+fixed4 frag(v2f i) : SV_Target { return tex2D(_MainTex, i.uv) * _Color; } // K3 k15: original GLES program / render state (opaque, no clip)
 ENDCG
 		}
 	}

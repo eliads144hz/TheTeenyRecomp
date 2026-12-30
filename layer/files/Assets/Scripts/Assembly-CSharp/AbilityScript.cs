@@ -202,7 +202,6 @@ public abstract class AbilityScript
 
 	protected void ProcessAbility()
 	{
-		UnityEngine.Debug.Log("[PortBattle] processAbility " + _abilityData.abilityName + " type=" + _abilityData.type + " eff=" + _abilityData.statusEffect + " atk=" + _caster.character.tempAttackBonus); // PORTDEBUG-TEMP
 		if (IsHealOrBuffBlocked(_abilityData) && _casterMeter.GetStatusEffect<HealBuffBlocker>() != null)
 		{
 			BattleDisplayManager.instance.ShowMessage(Language.Get("BLOCKED", "ABILS,CHIPS,ACHVS,LDBS"), _casterMeter.character, false);
@@ -502,7 +501,6 @@ public abstract class AbilityScript
 				effectData.intValue1 = effectData.intValue1 - Mathf.FloorToInt((float)_caster.character.GetPositionMultiplier(_abilityData) * (float)_caster.character.baseAttack * 0.5f);
 			}
 		}
-		if (isAbilityShiny) UnityEngine.Debug.Log("[PortShinyFx] status " + effect + " from " + _abilityData.abilityNameKey + " i1=" + effectData.intValue1 + " f1=" + effectData.floatValue1 + " f2=" + effectData.floatValue2 + " shinyData=" + (data != null && data != _abilityData.secondaryStatusEffectData)); // PORTDEBUG-TEMP (E)
 		if (character == null)
 		{
 			character = _target.character;
@@ -658,9 +656,7 @@ public abstract class AbilityScript
 	protected void ProcessShinyEffect()
 	{
 		AbilityShinyEffect shinyEffect = _abilityData.shinyEffect;
-		float portRoll = (shinyEffect.probability <= 0f) ? -1f : Random.value; // PORTDEBUG-TEMP (10.0k): same Random call as the original, logged
-		UnityEngine.Debug.Log("[PortShinyFx] Process " + _abilityData.abilityNameKey + " type=" + shinyEffect.effectType + " p=" + shinyEffect.probability + " roll=" + portRoll + " fired=" + !(shinyEffect.probability <= 0f || shinyEffect.probability < portRoll)); // PORTDEBUG-TEMP
-		if (shinyEffect.probability <= 0f || shinyEffect.probability < portRoll)
+		if (shinyEffect.probability <= 0f || shinyEffect.probability < Random.value)
 		{
 			return;
 		}
@@ -856,7 +852,6 @@ public abstract class AbilityScript
 	protected DamageResult GetDamageResult(Character caster, Character target, AbilityData ability, ImpactType impactType = ImpactType.Normal, bool isKillingBlow = true)
 	{
 		int amount = (caster.IsAbilityShiny(ability) && ability.shinyEffect.effectType == AbilityShinyEffectType.ModifyAbilityValues) ? ability.shinyEffect.intValue1 : ability.intValue1;
-		if (caster.IsAbilityShiny(ability) && ability.shinyEffect.effectType == AbilityShinyEffectType.ModifyAbilityValues) UnityEngine.Debug.Log("[PortShinyFx] ModifyAbilityValues " + ability.abilityNameKey + " amount " + ability.intValue1 + "->" + amount); // PORTDEBUG-TEMP (10.0k)
 		int attack = Mathf.FloorToInt((float)caster.AttackAbilityPositionModified(_abilityPosition) * caster.attackModifier);
 		int damage = Mathf.Max(1, attack + amount + caster.GetTempAttackBonusForSlotPosition(_abilityPosition));
 		return GetDamageResult(caster, target, damage, impactType, isKillingBlow);

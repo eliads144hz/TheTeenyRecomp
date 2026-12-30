@@ -175,7 +175,6 @@ public class PlayerAI : MonoBehaviour
 
 	private void Update()
 	{
-		if (Time.frameCount % 120 == 0) Debug.Log("[PortAI] update en=" + _isEnabled + " paused=" + actionMeter.isPaused + " waiting=" + battleController.waiting + " casting=" + actionMeter.isCasting); // PORTDEBUG-TEMP
 		if (!_isEnabled || actionMeter.isPaused || battleController.waiting || actionMeter.isCasting)
 		{
 			return;
@@ -204,7 +203,6 @@ public class PlayerAI : MonoBehaviour
 	protected virtual void MakeDecision()
 	{
 		List<AbilityButton> activated = actionMeter.GetActivatedAbilityButtons();
-		Debug.Log("[PortAI] decide " + name + " activated=" + activated.Count + "/" + actionMeter.abilityButtons.Count + " progress=" + actionMeter.progress + " force=" + forceDecision); // PORTDEBUG-TEMP
 		if (CheckForSwap() || activated.Count < 1)
 		{
 			return;

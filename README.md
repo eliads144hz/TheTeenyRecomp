@@ -30,7 +30,7 @@ No APK, OBB or game file can be downloaded here, and none will be linked.
 
 ## Installing
 
-1. Download `TheTeenyRecomp-v1.1.0.zip` from [Releases](../../releases) and extract it (do not run the setup from inside the zip): you get a `TheTeenyRecomp` folder with `Setup.exe` and `shell.zip` side by side.
+1. Download `TheTeenyRecomp-v1.5.5.zip` from [Releases](../../releases) and extract it (do not run the setup from inside the zip): you get a `TheTeenyRecomp` folder with `Setup.exe` and `shell.zip` side by side.
 2. Run `Setup.exe` and choose the setup language (Português, English, Español).
 3. Choose your APK (and the OBB, for the original APK). The setup checks the files by their content and tells you if something is missing or unsupported.
 4. Read the notice, choose the language the game opens in, the install folder and whether to compress the textures.
@@ -45,12 +45,17 @@ If something goes wrong, the full log is `setup-log.txt` in the game folder. Ple
 
 - Saves: `Documents\Teeny Titans\saves`.
 - Game starting language: `TeenyTitans_Data\lang.txt` (delete it to follow the Windows language).
-- Display settings (window / fullscreen, landscape / portrait): from the title screen and the pause menu.
+- Display settings (window / fullscreen, landscape / portrait, FPS limit, tips on / off): from the title screen and the pause menu.
 
-## Known issues (v1.1)
+## Game Link file (gamelink.txt)
 
-- The tutorials are off: the game's tutorial scripts were not recovered yet, so new players get no guided steps. The game plays normally without them.
-- Some antivirus programs flag `Setup.exe` with generic "machine learning" detections. It is a false positive: the setup is small, not code-signed yet, and unpacks and converts files, which looks suspicious to those models. Its full source is in `setup/`, and you can build it yourself with `setup/build-setup.sh`.
+On the phone, Game Link (Settings) opened the Go Figure app with the bonus figure to unlock. On PC, tapping a figure there writes `Documents\Teeny Titans\gamelink.txt` instead (no Go Figure for PC exists yet, so the file just waits for it). Format: plain UTF-8 text, one figure per line, the same values the phone game sent to Go Figure (`unlockfig`): `hooded_hood` (always), `mr_chibi` (only after you own Mr. Chibi, UID 81, by finishing the game). The file is rewritten on every tap. A Go Figure PC port should read it at start and unlock each listed figure the same way the original `unlockfig` did.
+
+## Known issues (v1.5.5)
+
+- Some antivirus programs flag `Setup.exe` with generic "machine learning" detections. It is a false positive: the setup is small, not code-signed yet, and unpacks and converts files, which looks suspicious to those models. Its full source is in `setup/`, and you can build it yourself with `setup/build-setup.sh`. Since v1.5.5 the release `Setup.exe` downloads nothing (quick install only), which cleared almost all of those flags.
+- Red X's Smokescreen can turn the battle screen flat blue on wide screens (planned for v1.5.6).
+- The controller highlight and guide arrow still need polish, mostly in the shop (planned for v1.5.6).
 
 Please report anything else in the [issues](../../issues), with `setup-log.txt` and, for in-game problems, `output_log.txt` from `%USERPROFILE%\AppData\LocalLow\Grumpyface Studios\Teeny Titans`.
 
@@ -59,14 +64,14 @@ Please report anything else in the [issues](../../issues), with `setup-log.txt` 
 - `setup/`: the installer (C#, .NET Framework 4.8, a single small exe).
 - `tools/converter/`: the converter the setup runs on your copy: Android textures to PC, the PC shaders, the Direct3D 11 settings.
 - `shell.zip` (in the release only): the player shell, built by us: Unity's runtime, the port's compiled code and its PC shaders. No game files; see [UNITY-NOTICE.txt](UNITY-NOTICE.txt).
-- `layer/`: the port layer applied on top of your extracted copy: the game's code translated to C# so it runs on PC (it is derived from the original game's code; we do not claim otherwise), shaders written for PC, and small line patches to scenes, prefabs and animation controllers. No textures, models, sounds, scenes or other game assets.
-- `PROCESS.md`: how the port was made, step by step: tools, decompiling, translating the code to C#, shaders, the layer and the setup (also in [Português](PROCESS.pt.md) and [Español](PROCESS.es.md)).
+- `layer/` (aka **source**, the port's source code): the port layer applied on top of your extracted copy: the game's code translated to C# so it runs on PC (it is derived from the original game's code; we do not claim otherwise), shaders written for PC, and small line patches to scenes, prefabs and animation controllers. No textures, models, sounds, scenes or other game assets.
+- `PROCESS.md`: how the port was made, step by step: tools, decompiling, translating the code to C#, shaders, the layer (aka source) and the setup (also in [Português](PROCESS.pt.md) and [Español](PROCESS.es.md)).
 - `unity-project/PORT-CHANGES.md`: every port change, script by script.
-- `scripts/`: the tools that make and check the layer (`recipe_layer.py`, `recipe_base.sh`, `recipe_diff.py`).
+- `scripts/`: the tools that make and check the layer, aka source (`recipe_layer.py`, `recipe_base.sh`, `recipe_diff.py`).
 
 ## Licence and the legal bit
 
-The setup, the tools and the port changes we wrote are MIT licensed, see [LICENSE](LICENSE). The C# game code in `layer/` is a translation of the original game's code made to run on PC, so it is not ours to license and the MIT licence does not cover it. Nothing here covers Teeny Titans or any of its data. Bring your own game.
+The setup, the tools and the port changes we wrote are MIT licensed, see [LICENSE](LICENSE). The C# game code in `layer/` (the source) is a translation of the original game's code made to run on PC, so it is not ours to license and the MIT licence does not cover it. Nothing here covers Teeny Titans or any of its data. Bring your own game.
 
 `shell.zip` contains the Unity runtime (Unity 2017.4), distributed as part of this project under the Unity terms; see [UNITY-NOTICE.txt](UNITY-NOTICE.txt). "Unity" is a trademark of Unity Technologies.
 
@@ -94,7 +99,11 @@ Built by Claude & eliasds.
 
 ### Instalação
 
-Baixe o `TheTeenyRecomp-v1.1.0.zip` em [Releases](../../releases) e extraia (não rode o Setup de dentro do zip); na pasta extraída (`Setup.exe` e `shell.zip` lado a lado), rode o `Setup.exe`, escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo, a pasta e se quer texturas comprimidas, e aguarde alguns minutos. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele ainda não tem assinatura digital); o código está em `setup/` e `tools/converter/`. O `shell.zip` traz o runtime da Unity sob os termos da Unity (veja [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) e nenhum arquivo do jogo.
+Baixe o `TheTeenyRecomp-v1.5.5.zip` em [Releases](../../releases) e extraia (não rode o Setup de dentro do zip); na pasta extraída (`Setup.exe` e `shell.zip` lado a lado), rode o `Setup.exe`, escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo, a pasta e se quer texturas comprimidas, e aguarde alguns minutos. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele ainda não tem assinatura digital); o código está em `setup/` e `tools/converter/`. O `shell.zip` traz o runtime da Unity sob os termos da Unity (veja [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) e nenhum arquivo do jogo.
+
+### Arquivo do Game Link (gamelink.txt)
+
+No celular, o Game Link (Configurações) abria o app Go Figure com a figura bônus a liberar. No PC, tocar numa figura ali grava `Documentos\Teeny Titans\gamelink.txt` (ainda não existe Go Figure para PC; o arquivo fica guardado para ele). Formato: texto UTF-8, uma figura por linha, os mesmos valores que o jogo do celular mandava ao Go Figure (`unlockfig`): `hooded_hood` (sempre) e `mr_chibi` (só depois de ganhar o Mr. Chibi, UID 81, zerando o jogo). O arquivo é regravado a cada toque.
 
 ## Español
 
@@ -110,4 +119,8 @@ Baixe o `TheTeenyRecomp-v1.1.0.zip` em [Releases](../../releases) e extraia (nã
 
 ### Instalación
 
-Descarga `TheTeenyRecomp-v1.1.0.zip` en [Releases](../../releases) y extráelo (no ejecutes el Setup desde dentro del zip); en la carpeta extraída (`Setup.exe` y `shell.zip` juntos), ejecuta `Setup.exe`, elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego, la carpeta y si quieres texturas comprimidas, y espera unos minutos. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (aún no tiene firma digital); el código está en `setup/` y `tools/converter/`. `shell.zip` trae el runtime de Unity bajo los términos de Unity (ver [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) y ningún archivo del juego.
+Descarga `TheTeenyRecomp-v1.5.5.zip` en [Releases](../../releases) y extráelo (no ejecutes el Setup desde dentro del zip); en la carpeta extraída (`Setup.exe` y `shell.zip` juntos), ejecuta `Setup.exe`, elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego, la carpeta y si quieres texturas comprimidas, y espera unos minutos. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (aún no tiene firma digital); el código está en `setup/` y `tools/converter/`. `shell.zip` trae el runtime de Unity bajo los términos de Unity (ver [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) y ningún archivo del juego.
+
+### Archivo de Game Link (gamelink.txt)
+
+En el teléfono, Game Link (Ajustes) abría la app Go Figure con la figura extra a desbloquear. En PC, tocar una figura ahí escribe `Documentos\Teeny Titans\gamelink.txt` (todavía no existe Go Figure para PC; el archivo queda guardado para él). Formato: texto UTF-8, una figura por línea, los mismos valores que el juego del teléfono enviaba a Go Figure (`unlockfig`): `hooded_hood` (siempre) y `mr_chibi` (solo después de conseguir a Mr. Chibi, UID 81, al terminar el juego). El archivo se reescribe en cada toque.

@@ -32,12 +32,12 @@ public class PlayerTestData : ScriptableObject
 	{
 		get
 		{
-			return 0;
+			return _nextPlayerCharacterUID++;
 		}
 	}
 
 	public CharacterData GetCharacterDataByUid(int uid)
 	{
-		return null;
+		return characters.Find((CharacterData obj) => obj.uid == uid);
 	}
 }

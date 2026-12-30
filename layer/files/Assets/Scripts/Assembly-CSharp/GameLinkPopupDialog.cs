@@ -57,13 +57,41 @@ public class GameLinkPopupDialog : MonoBehaviour, IPoolable
 	{
 		if (instance == null)
 		{
-			instance = ObjectPool.GetObjectFromResource<GameLinkPopupDialog>("Prefabs/GUI/GameLinkPopupDialog", new Vector3(3000f, 0f, 0f), true);
+			GameObject go = ObjectPool.GetObjectFromResource("Prefabs/GUI/GameLinkPopupDialog", new Vector3(3000f, 0f, 0f), true);
+			instance = go.GetComponent<GameLinkPopupDialog>();
+			if (instance == null)
+			{
+				instance = PortRebuild(go);
+			}
 			instance._Show(title, message, button);
 		}
 		else
 		{
 			Debug.unityLogger.Log(LogType.Log, "An instance of the popup dialog is already open, so ignoring this Show request");
 		}
+	}
+
+	// Port-only: the exported prefab lost this component (missing script, no field values), so every Show threw a
+	// NullReferenceException (Game Link and the Mr. Chibi reward popup). Re-add it and wire the fields by child name.
+	private static GameLinkPopupDialog PortRebuild(GameObject go)
+	{
+		go.SetActive(false);
+		GameLinkPopupDialog dialog = go.AddComponent<GameLinkPopupDialog>();
+		foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
+		{
+			switch (t.name)
+			{
+			case "Tint": dialog.tint = t.GetComponent<tk2dSprite>(); break;
+			case "AnimGrp": dialog.animGrp = t; break;
+			case "Title": dialog.titleText = t.GetComponent<TextMeshPro>(); break;
+			case "Message": dialog.messageText = t.GetComponent<TextMeshPro>(); break;
+			case "OkButton": dialog.button = t.GetComponent<tk2dUIItem>(); break;
+			case "Text": dialog.buttonText = t.GetComponent<TextMeshPro>(); break; // the OK button label (the only "Text")
+			}
+		}
+		PortWiden.Cover(dialog.tint != null ? dialog.tint.transform : null); // the dim was phone-width in landscape
+		go.SetActive(true);
+		return dialog;
 	}
 
 	public void ResetObject()

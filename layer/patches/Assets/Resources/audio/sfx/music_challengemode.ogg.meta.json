@@ -1,0 +1,1 @@
+{"variants": [{"base": "40194e0f345ad31d0d0d60ad4c4f465a17529cbdbf055a7d2c57c4891ab62633", "target": "906cf9fabd57942680faff4050f4b9fc53eb4fca4acdf26551354682e874d54f", "ops": [[8, 9, ["    loadType: 1\n"]]]}, {"base": "906cf9fabd57942680faff4050f4b9fc53eb4fca4acdf26551354682e874d54f", "target": "906cf9fabd57942680faff4050f4b9fc53eb4fca4acdf26551354682e874d54f", "ops": []}]}

@@ -80,7 +80,7 @@ public class TofuPickup : MonoBehaviour, IPoolable
 	private void Update()
 	{
 		lifetime -= Time.deltaTime;
-		if (!collected && (!_isPlayerTofu || System.Environment.GetEnvironmentVariable("PORT_TOFU") != null)) // PORTDEBUG-TEMP: tests auto-collect player tofu
+		if (!collected && !_isPlayerTofu)
 		{
 			enemyCollectTime -= Time.deltaTime;
 			if (enemyCollectTime <= 0f)

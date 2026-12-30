@@ -167,6 +167,7 @@ public class TitleScreenController : MonoBehaviour
 		menuObjects.Add(creditsScreen);
 		menuObjects.Add(gameSettingsMenu);
 		menuObjects.Add(gameLinkMenu);
+		PortHidePublisherButtons();
 		DisableAllMenuObjects();
 		canvasWatchTTG.SetActive(false);
 		backButton.gameObject.SetActive(false);
@@ -393,6 +394,13 @@ public class TitleScreenController : MonoBehaviour
 	public void ShowGameSettingsMenu()
 	{
 		UpdateCurrentLanguage();
+		// Port-only: the shipped scene keeps the Game Link button hidden; on PC it exports gamelink.txt (GameLinkMenu), so show it under Reset data.
+		Transform gameLinkBtn = gameSettingsMenu.transform.Find("MoreSettingsObjectGroup/GameLinkBtn");
+		if (gameLinkBtn != null)
+		{
+			gameLinkBtn.gameObject.SetActive(true);
+			gameLinkBtn.localPosition = new Vector3(0f, -105f, gameLinkBtn.localPosition.z);
+		}
 		ActivateMenuObject(gameSettingsMenu);
 		SetBackButtonOnClick(CloseGameSettingsMenu);
 	}
@@ -409,6 +417,8 @@ public class TitleScreenController : MonoBehaviour
 
 	public void ShowMoreGamesMenu()
 	{
+		return; // Port-only: no publisher "More Games" page on PC (its button is hidden too)
+#pragma warning disable 0162
 		if (Application.internetReachability != NetworkReachability.NotReachable)
 		{
 			Application.OpenURL("https://www.cartoonnetwork.com/mobile");
@@ -416,10 +426,12 @@ public class TitleScreenController : MonoBehaviour
 		}
 		ActivateMenuObject(unableToConnectAlert);
 		SetBackButtonOnClick(ShowMainSettingsMenu);
+#pragma warning restore 0162
 	}
 
 	public void ShowGameLinkMenu()
 	{
+		gameLinkMenu.gameObject.SetActive(true); // Port-only: the shipped city scene keeps the GameLinkMenu object itself inactive
 		gameLinkMenu.Init(Player.instance);
 		ActivateMenuObject(gameLinkMenu);
 		SetBackButtonOnClick(ShowGameSettingsMenu);
@@ -485,6 +497,29 @@ public class TitleScreenController : MonoBehaviour
 	{
 		ActivateMenuObject(settingsMenu);
 		SetBackButtonOnClick(CloseMainSettingsMenu);
+	}
+
+	// Port-only: no publisher privacy/terms/More Games on PC. Those buttons (title corners, MENU, FirstLaunchWindow) are
+	// hidden and taken out of every MenuScreen.menuItems, so showing a menu cannot turn them back on.
+	private void PortHidePublisherButtons()
+	{
+		string[] methods = { "ShowPrivacyPolicy", "ShowTermsOfService", "ShowMoreGamesMenu" };
+		List<GameObject> hidden = new List<GameObject>();
+		foreach (tk2dUIItem item in titleScreenMenu.transform.root.GetComponentsInChildren<tk2dUIItem>(true)) // the GUI root holds every such button
+		{
+			if (Array.IndexOf(methods, item.SendMessageOnClickMethodName) >= 0)
+			{
+				item.gameObject.SetActive(false);
+				hidden.Add(item.gameObject);
+			}
+		}
+		foreach (MenuScreen menu in menuObjects)
+		{
+			if (menu != null && menu.menuItems != null)
+			{
+				menu.menuItems = Array.FindAll(menu.menuItems, go => !hidden.Contains(go));
+			}
+		}
 	}
 
 	private void ActivateMenuObject(MenuScreen menuObj)
@@ -763,10 +798,16 @@ public class TitleScreenController : MonoBehaviour
 		captionsManager.gameObject.SetActive(true);
 		captionsManager.StartVideoCaption("IntroVideoCaptions");
 		CityController.instance.cameraHolder.GetComponentInChildren<Camera>().enabled = false;
+		float portVideoStart = Time.unscaledTime;
 		while (!isVideoDone)
 		{
 			yield return null;
-			if (videoPlayer.isPlaying && PortPointer.MouseDown())
+			if ((videoPlayer.isPlaying || Time.unscaledTime - portVideoStart > 3f) && (PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
+			{
+				videoPlayer.Stop();
+				break;
+			}
+			if (!videoPlayer.isPlaying && Time.unscaledTime - portVideoStart > 10f) // Port-only: softlock guard (E3): a video that never plays (no codec) never sends loopPointReached; Init's videos have the same 10 s timeout
 			{
 				videoPlayer.Stop();
 				break;

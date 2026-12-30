@@ -12,6 +12,13 @@ public class BonusDropSettings
 
 	public TofuSettings.SpicyTofuTier GetBlueFireTier(int level)
 	{
-		return default(TofuSettings.SpicyTofuTier);
+		for (int i = blueFireTiers.Count - 1; i >= 0; i--)
+		{
+			if (blueFireTiers[i].minLevel <= level)
+			{
+				return blueFireTiers[i];
+			}
+		}
+		return new TofuSettings.SpicyTofuTier(1);
 	}
 }

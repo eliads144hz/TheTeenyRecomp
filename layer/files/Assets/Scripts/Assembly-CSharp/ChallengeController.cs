@@ -952,7 +952,6 @@ public class ChallengeController : MonoBehaviour
 			if ((c.GetComponent<Camera>().cullingMask & (1 << wall.gameObject.layer)) != 0)
 			{
 				float cover = c.ScreenExtents.width * 1.02f / wallRenderer.bounds.size.x;
-				UnityEngine.Debug.Log("[Port] JLA wall cover " + cover + " cam " + c.name); // PORTDEBUG-TEMP
 				if (cover > 1f)
 				{
 					// A scaled copy behind the doors covers the sides; the original stays put so its door holes keep lining up.

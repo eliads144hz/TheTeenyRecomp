@@ -8,5 +8,7 @@ public class SplashImages : MonoBehaviour
 
 	private void Awake()
 	{
+		dcLogo.gameObject.SetActive(false);
+		wbLogo.gameObject.SetActive(false);
 	}
 }

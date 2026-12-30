@@ -141,7 +141,6 @@ public class Tutorial : MonoBehaviour
 	private IEnumerator Start()
 	{
 		yield return new WaitForEndOfFrame();
-		if (System.Environment.GetEnvironmentVariable("PORT_SKIP_TUTORIALS") != null) foreach (Step s in Enum.GetValues(typeof(Step))) CompleteStep(s); // PORTDEBUG-TEMP: test saves are mid-tutorial (tutorial hides the HUD)
 		if (shopScene)
 		{
 			CompleteStep(Step.FindFirstShop);
@@ -430,7 +429,7 @@ public class Tutorial : MonoBehaviour
 			stayInLoop = true;
 			while (stayInLoop)
 			{
-				if (PortPointer.MouseDown() || PortPointer.MouseUp())
+				if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 				{
 					stayInLoop = false;
 				}
@@ -926,7 +925,7 @@ public class Tutorial : MonoBehaviour
 		bool stayInLoop = true;
 		while (stayInLoop)
 		{
-			if (PortPointer.MouseDown() || PortPointer.MouseUp())
+			if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				stayInLoop = false;
 			}
@@ -999,7 +998,7 @@ public class Tutorial : MonoBehaviour
 		stayInLoop = true;
 		while (stayInLoop)
 		{
-			if (PortPointer.MouseDown() || PortPointer.MouseUp())
+			if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				stayInLoop = false;
 			}
@@ -1226,7 +1225,7 @@ public class Tutorial : MonoBehaviour
 		bool stayInLoop = true;
 		while (stayInLoop)
 		{
-			if (PortPointer.MouseDown() || PortPointer.MouseUp())
+			if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				stayInLoop = false;
 			}
@@ -1245,7 +1244,7 @@ public class Tutorial : MonoBehaviour
 		stayInLoop = true;
 		while (stayInLoop)
 		{
-			if (PortPointer.MouseDown() || PortPointer.MouseUp())
+			if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				stayInLoop = false;
 			}
@@ -1267,7 +1266,7 @@ public class Tutorial : MonoBehaviour
 		stayInLoop = true;
 		while (stayInLoop)
 		{
-			if (PortPointer.MouseDown() || PortPointer.MouseUp())
+			if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				stayInLoop = false;
 			}

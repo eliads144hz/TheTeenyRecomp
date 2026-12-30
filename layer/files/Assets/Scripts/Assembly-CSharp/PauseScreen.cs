@@ -435,6 +435,13 @@ public class PauseScreen : MonoBehaviour
 	// Port-only layout. Landscape: the green play button stays centred, the gear on its left and the quit X at the left end,
 	// the original buttons (home, class chart, title) to its right. Portrait (384 units wide, 5 buttons don't fit):
 	// the original row centred as on the phone, with gear and X on a second row below.
+	// Port-only (1.5.5): no Display button in fights; flipping the orientation there reloads the scene mid-battle.
+	private static bool PortInBattle()
+	{
+		string n = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+		return n == "Battle" || n == "PreBattle" || n == "Tournament" || n == "Challenge";
+	}
+
 	private void RefreshButtons()
 	{
 		PortPlaceHeader();
@@ -459,8 +466,8 @@ public class PauseScreen : MonoBehaviour
 			{
 				if (b != null)
 				{
-					b.gameObject.SetActive(true);
-					row.Add(b);
+					b.gameObject.SetActive(b != portDisplayButton || !PortInBattle());
+					if (b.gameObject.activeSelf) row.Add(b);
 				}
 			}
 			PlaceRow(row, -buttonSpacing * 0.5f);
@@ -469,9 +476,13 @@ public class PauseScreen : MonoBehaviour
 		playButton.gameObject.SetActive(_showPlayButton);
 		playButton.transform.localPosition = new Vector3(0f, 0f, -6f);
 		float x = 0f;
+		if (portDisplayButton != null)
+		{
+			portDisplayButton.gameObject.SetActive(false);
+		}
 		foreach (tk2dUIItem b in new[] { portDisplayButton, portQuitButton })
 		{
-			if (b != null)
+			if (b != null && (b != portDisplayButton || !PortInBattle()))
 			{
 				x -= buttonSpacing;
 				b.gameObject.SetActive(true); // the copies inherit HomeButton's inactive state from Awake

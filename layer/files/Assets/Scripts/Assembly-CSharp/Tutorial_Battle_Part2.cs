@@ -51,7 +51,6 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 			yield return null;
 		}
 		battleController.BattleEnded += HandleBattleEnded;
-		UnityEngine.Debug.Log("[PortTut] Tutorial_Battle_Part2 running"); // PORTDEBUG-TEMP
 		BattleObjectManager.instance.spawnChanceTofu = 0f;
 		for (int j = 0; j < battleController.playerParty.Count; j++)
 		{
@@ -138,6 +137,7 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 				break;
 			}
 		}
+		if (battleController.battleEnded) yield break; // Port-only: softlock guard (E3): never freeze time (or leave pause off) over the victory/defeat screen
 		PauseManager.instance.isEnabled = false;
 		Time.timeScale = 0f;
 		battleController.playerActionMeter.EnableAllButtons(false);
@@ -189,6 +189,7 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 		EnableAllPortraits(false);
 		playerPortraits.blackFade.collider2D.enabled = true;
 		yield return new WaitWhile(() => battleController.waiting);
+		if (battleController.battleEnded) yield break; // Port-only: softlock guard (E3): never freeze time (or leave pause off) over the victory/defeat screen
 		Time.timeScale = 0f;
 		Vector3 position = battleController.playerActionMeter.fillSprite.transform.position + new Vector3(battleController.playerActionMeter.fillSprite.width, 0f, 0f);
 		popup = ObjectPool.GetObjectFromResource<TutorialPopup>("Prefabs/GUI/Tutorial/Tutorial_PopUp_Battle", Vector3.zero, true);
@@ -199,7 +200,7 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 		{
 			yield return null;
 		}
-		while (!Input.GetMouseButtonDown(0));
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())); // Port-only: PortPointer + Enter/Space/pad A (PortKeys.Confirm) instead of raw Input
 		ObjectPool.PoolObject(popup.gameObject, false);
 		Time.timeScale = 1f;
 		PauseManager.instance.isEnabled = true;
@@ -225,6 +226,7 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 		ObjectPool.PoolObject(tutorialHands.gameObject, false);
 		battleController.playerActionMeter.EnableAllButtons(false);
 		yield return new WaitWhile(() => battleController.waiting);
+		if (battleController.battleEnded) yield break; // Port-only: softlock guard (E3): never freeze time (or leave pause off) over the victory/defeat screen
 		PauseManager.instance.isEnabled = false;
 		Time.timeScale = 0f;
 		tutorialHands = ObjectPool.GetObjectFromResource<TutorialHands>("Prefabs/GUI/Tutorial/Tutorial_Hands_Battle", Vector3.zero, true);
@@ -269,6 +271,7 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 		EnableAllPortraits(false);
 		playerPortraits.blackFade.collider2D.enabled = true;
 		yield return new WaitWhile(() => battleController.waiting);
+		if (battleController.battleEnded) yield break; // Port-only: softlock guard (E3): never freeze time (or leave pause off) over the victory/defeat screen
 		Time.timeScale = 0f;
 		abilityButton = battleController.playerActionMeter.abilityButtons.Find((AbilityButton obj) => obj.abilityData != null && obj.abilityData.type == AbilityType.Attack);
 		popup = ObjectPool.GetObjectFromResource<TutorialPopup>("Prefabs/GUI/Tutorial/Tutorial_PopUp_Battle", Vector3.zero, true);
@@ -279,7 +282,7 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 		{
 			yield return null;
 		}
-		while (!Input.GetMouseButtonDown(0));
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())); // Port-only: PortPointer + Enter/Space/pad A (PortKeys.Confirm) instead of raw Input
 		ObjectPool.PoolObject(popup.gameObject, false);
 		Time.timeScale = 1f;
 		PauseManager.instance.isEnabled = true;
@@ -343,7 +346,6 @@ public class Tutorial_Battle_Part2 : MonoBehaviour
 	private void HandleBattleEnded()
 	{
 		battleController.BattleEnded -= HandleBattleEnded;
-		UnityEngine.Debug.Log("[PortTut] Tutorial_Battle_Part2 battle ended"); // PORTDEBUG-TEMP
 		for (int i = 0; i < battleController.playerParty.Count; i++)
 		{
 			battleController.playerParty[i].luckModifier = 0f;

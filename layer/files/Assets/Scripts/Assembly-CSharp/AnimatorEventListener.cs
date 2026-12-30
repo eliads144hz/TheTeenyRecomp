@@ -8,7 +8,6 @@ public class AnimatorEventListener : MonoBehaviour
 
 	private void HandleEvent(AnimationEvent evt)
 	{
-		Debug.Log("[PortCam] event " + name + " " + evt.stringParameter + " " + evt.intParameter + " t=" + Time.time); // PORTDEBUG-TEMP
 		if (EventTriggered != null)
 		{
 			EventTriggered(evt);

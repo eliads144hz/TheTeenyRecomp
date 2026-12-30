@@ -34,7 +34,7 @@ The project rule from the start: **no game file is distributed**. The data alway
   - **Shaders:** the originals are compiled for OpenGL ES and cannot be recovered. AssetRipper puts in "dummy" shaders that don't draw anything properly. See section 6.
   - **Texture settings:** the textures were decoded from the phone formats (ETC/RGBA4444), and the default import would compress them again. See section 6.
 
-After extraction, the project is opened **once** in Unity 2017.4.36f1 in batch mode. Unity's import rewrites many files, and our layer is applied on top of this already imported project (section 9).
+After extraction, the project is opened **once** in Unity 2017.4.36f1 in batch mode. Unity's import rewrites many files, and our layer (aka source: the port's source code, folder `layer/`) is applied on top of this already imported project (section 9).
 
 ## 4. Recovering the code: from ARM64 to C#
 
@@ -106,7 +106,7 @@ All the C# in `Scripts/Assembly-CSharp/` is **derived from the game's code** (a 
 
 - `// Port-only:` a change made for the PC (145 marks), each one recorded in `unity-project/PORT-CHANGES.md`;
 - `// shortcut:` a known limit;
-- `PORTDEBUG-TEMP` test-only code, enabled by environment variables.
+- `PORTDEBUG-TEMP` test-only code, enabled by environment variables (all removed in v1.2).
 
 ## 5. From phone to PC: what the port adds
 

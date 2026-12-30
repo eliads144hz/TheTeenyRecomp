@@ -38,6 +38,8 @@ public class LoadingScreenCover : MonoBehaviour
 		}
 		animator.gameObject.SetActive(showCover);
 		Object.DontDestroyOnLoad(base.gameObject);
+		portMyLoad = portLoads; // Port-only
+		portMyScene = nextScene;
 
 	}
 
@@ -59,7 +61,7 @@ public class LoadingScreenCover : MonoBehaviour
 		{
 			Transform part = grp.Find(n);
 			if (part == null) continue;
-			foreach (float dir in new[] { -1f, 1f })
+			foreach (float dir in new[] { -2f, -1f, 1f, 2f }) // Port-only (from TT2): two copies a side; one closed screen (~640 wide) stops short of the 21:9 and 32:9 edges
 			{
 				GameObject copy = Object.Instantiate(part.gameObject, portSides.transform, false);
 				copy.name = n + "_port";
@@ -94,7 +96,6 @@ public class LoadingScreenCover : MonoBehaviour
 				yield return null;
 			}
 			PortShowSides();
-			if (System.Environment.GetEnvironmentVariable("PORT_HOLD_LOADING") != null) yield return new WaitForSeconds(8f); // PORTDEBUG-TEMP: lets a test screenshot the closed cover
 		}
 		// not translated: Handheld activity indicator (start, Large style) is mobile-only
 		TransitionScene.isDone = false;
@@ -131,8 +132,7 @@ public class LoadingScreenCover : MonoBehaviour
 		if (!showCover)
 		{
 			allowInit = true;
-			prevScene = nextScene;
-			nextScene = string.Empty;
+			PortFinish(); // Port-only: was prevScene = nextScene; nextScene = string.Empty;
 			Object.Destroy(base.gameObject);
 			yield break;
 		}
@@ -157,9 +157,12 @@ public class LoadingScreenCover : MonoBehaviour
 		else if (stringParameter == "outroComplete")
 		{
 			animatorEventListener.EventTriggered -= HandleEventTriggered;
-			prevScene = nextScene;
-			nextScene = string.Empty;
-			if (spriteCollectionData != null)
+			// Port-only (1.5.5): when the next load started during this outro (shop exit, then straight into the Titan Tower),
+			// clearing nextScene made the new cover load "" and stop with its TT sides up, and unloading the shared cover
+			// textures blanked it. Leave both to the newer cover.
+			bool newer = portMyLoad != portLoads;
+			PortFinish(); // was prevScene = nextScene; nextScene = string.Empty;
+			if (spriteCollectionData != null && !newer)
 			{
 				spriteCollectionData.UnloadTextures();
 				spriteCollectionData.ResetPlatformData();
@@ -216,8 +219,34 @@ public class LoadingScreenCover : MonoBehaviour
 		}
 	}
 
+	// Port-only: counts LoadScene calls, so an older cover still finishing its outro knows a newer load took over.
+	private static int portLoads;
+
+	private int portMyLoad;
+
+	private string portMyScene;
+
+	private static bool portPrevGiven; // the newest LoadScene set prevScene itself
+
+	// The original's prevScene = nextScene; nextScene = "", but with this cover's own target, and nextScene left alone
+	// once a newer load set it (as if this outro had ended before that call).
+	private void PortFinish()
+	{
+		if (portMyLoad == portLoads)
+		{
+			prevScene = portMyScene;
+			nextScene = string.Empty;
+		}
+		else if (!portPrevGiven && !string.IsNullOrEmpty(nextScene)) // newer load already finished: keep its prevScene
+		{
+			prevScene = portMyScene;
+		}
+	}
+
 	public static void LoadScene(string sceneName, bool showLoadingScreen = true, string previousScene = null)
 	{
+		portLoads++; // Port-only
+		portPrevGiven = !string.IsNullOrEmpty(previousScene);
 		showCover = showLoadingScreen;
 		nextScene = sceneName;
 		if (!string.IsNullOrEmpty(previousScene))

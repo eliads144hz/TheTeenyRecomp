@@ -100,7 +100,6 @@ public class AbilityBlocker : StatusEffect
 		waffle.localScale = Vector3.one;
 		waffle.localPosition = new Vector3(0f, 0f, -15f);
 		waffle.gameObject.SetActive(true);
-		UnityEngine.Debug.Log("[PortWaffle] on " + _actionMeter.tag + " button=" + _button.name + " duration=" + duration); // PORTDEBUG-TEMP (10.0d)
 	}
 
 	protected override void UpdateEffect()
@@ -111,7 +110,6 @@ public class AbilityBlocker : StatusEffect
 			UpdateWafflePosition();
 			if (deathCounter <= 0f)
 			{
-				UnityEngine.Debug.Log("[PortWaffle] timed out on " + _actionMeter.tag + " y=" + waffle.localPosition.y); // PORTDEBUG-TEMP (10.0d)
 				Remove();
 			}
 		}

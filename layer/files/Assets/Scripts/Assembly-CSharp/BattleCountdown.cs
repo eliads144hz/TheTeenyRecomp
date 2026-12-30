@@ -89,7 +89,7 @@ public class BattleCountdown : MonoBehaviour
 		}
 		while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
 		{
-			if (!_isBonusTap && PortPointer.MouseDown() && _allowBonusTapping)
+			if (!_isBonusTap && (PortPointer.MouseDown() || PortKeys.ConfirmDown()) && _allowBonusTapping) // Port-only: Enter/Space/pad A too (tap anywhere)
 			{
 				_isBonusTap = true;
 				animator.Play("Activated", 0, 0f);

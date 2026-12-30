@@ -111,7 +111,6 @@ public class TeamStatBuff : StatusEffect
 
 	protected override void InitEffect()
 	{
-		UnityEngine.Debug.Log("[PortBattle] TeamStatBuff init stat=" + statType + " bonus=" + statBonus + " mod=" + statModifier); // PORTDEBUG-TEMP
 		targetMeter.CharacterChanged += HandleCharacterChanged;
 		targetMeter.AbilityUsed += HandleAbilityUsed;
 		if (targetMeter.character != null && targetMeter.character.character != null)

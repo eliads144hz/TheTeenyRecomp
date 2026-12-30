@@ -292,7 +292,7 @@ public class ShopController : MonoBehaviour
 		bool stayInLoop = true;
 		while (stayInLoop)
 		{
-			if (PortPointer.MouseDown() || PortPointer.MouseUp())
+			if (PortPointer.MouseDown() || PortPointer.MouseUp() || PortKeys.ConfirmDown()) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				stayInLoop = false;
 			}
@@ -688,7 +688,7 @@ public class ShopController : MonoBehaviour
 			preventMoveBack = Tutorial.instance.PreventShopToyBoxMoveBackToHanger();
 			preventMoveToCart = Tutorial.instance.PreventShopToyBoxMoveToCart();
 		}
-		if (Input.GetKeyDown(KeyCode.B))
+		if (Input.GetKeyDown(KeyCode.B) && PortFlags.Debug) // Port-only: the binary's unguarded +1000 coins (+5 tickets) debug key, test runs only on PC
 		{
 			if (!isFlashSaleShop)
 			{

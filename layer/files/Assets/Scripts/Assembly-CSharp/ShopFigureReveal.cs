@@ -36,11 +36,12 @@ public class ShopFigureReveal : MonoBehaviour
 
 	private void Update()
 	{
-		if (waitToOpenBox && PortPointer.MouseDown())
+		bool portKey = waitToOpenBox && PortKeys.ConfirmDown();
+		if (waitToOpenBox && (PortPointer.MouseDown() || portKey)) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			figureRevealBoxGroupAnimator.Play("NewFigureReveal_SelectBox");
 		}
-		if (PortPointer.MouseUp())
+		if (PortPointer.MouseUp() || portKey) // Port-only: a key press is down and up at once; before, only a mouse release ended the wait (pad/keyboard stuck at the box)
 		{
 			waitToOpenBox = false;
 		}

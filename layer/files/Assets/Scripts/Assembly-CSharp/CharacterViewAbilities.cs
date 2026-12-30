@@ -57,11 +57,11 @@ public class CharacterViewAbilities : MonoBehaviour
 
 	private void Update()
 	{
-		if (infoBox == null || !Input.GetMouseButtonUp(0))
+		if (infoBox == null || !PortPointer.MouseUp()) // Port-only: PortPointer (mouse + key/pad taps) instead of raw Input
 		{
 			return;
 		}
-		Collider2D collider2D = Physics2D.OverlapPoint(buttonCamera.ScreenToWorldPoint(Input.mousePosition));
+		Collider2D collider2D = Physics2D.OverlapPoint(buttonCamera.ScreenToWorldPoint(PortPointer.MousePos()));
 		if (collider2D != null)
 		{
 			tk2dUIItem item = collider2D.GetComponent<tk2dUIItem>();

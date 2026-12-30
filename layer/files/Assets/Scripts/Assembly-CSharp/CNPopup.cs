@@ -88,7 +88,7 @@ public class CNPopup : MonoSingleton<CNPopup>
 
 	public void SkipToNextScene()
 	{
-		if (PlayerPrefs.GetInt("AgreementAccepted") == 1)
+		if (true || PlayerPrefs.GetInt("AgreementAccepted") == 1) // Port-only: no publisher terms/privacy agreement on PC (the port collects nothing); binary gated on the accepted pref
 		{
 			SceneManager.LoadScene(nextSceneName);
 		}

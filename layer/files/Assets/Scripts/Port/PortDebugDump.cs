@@ -149,6 +149,24 @@ public class PortDebugDump : MonoBehaviour
 				+ " bounds=" + (tm ? tm.bounds.ToString() : "-") + " enabled=" + (tr ? tr.enabled : false)
 				+ " mat=" + (tr && tr.sharedMaterial ? tr.sharedMaterial.name + " ratioA=" + tr.sharedMaterial.GetFloat("_ScaleRatioA") + " grad=" + tr.sharedMaterial.GetFloat("_GradientScale") : "null"));
 		}
+		// 1.5.5: every greenish text (tournament text cut under "VS"), with its path and where each camera puts it (viewport y < 0 = below the screen)
+		foreach (TMPro.TMP_Text t in FindObjectsOfType<TMPro.TMP_Text>())
+		{
+			Color c = t.color;
+			Renderer tr = t.GetComponent<Renderer>();
+			// round 13: no tournament text has a green vertex colour; LocalizedText.customColor tints the font material's face/outline instead
+			if (tr != null && tr.sharedMaterial != null && tr.sharedMaterial.HasProperty("_FaceColor")) c *= tr.sharedMaterial.GetColor("_FaceColor");
+			Color o = tr != null && tr.sharedMaterial != null && tr.sharedMaterial.HasProperty("_OutlineColor") ? tr.sharedMaterial.GetColor("_OutlineColor") : Color.black;
+			if (string.IsNullOrEmpty(t.text) || tr == null || !((c.g > c.r + 0.15f && c.g > c.b + 0.15f) || (o.g > o.r + 0.15f && o.g > o.b + 0.15f))) continue;
+			string where = "";
+			foreach (Camera cam in Camera.allCameras)
+			{
+				if ((cam.cullingMask & (1 << t.gameObject.layer)) == 0) continue;
+				Vector3 lo = cam.WorldToViewportPoint(tr.bounds.min), hi = cam.WorldToViewportPoint(tr.bounds.max);
+				where += " " + cam.name + ":y" + lo.y.ToString("F2") + ".." + hi.y.ToString("F2") + " x" + lo.x.ToString("F2") + ".." + hi.x.ToString("F2");
+			}
+			Debug.Log("[PortDebug] green " + Path(t.transform) + " text='" + t.text + "' color=" + c + " enabled=" + tr.enabled + " bounds=" + tr.bounds + where);
+		}
 		ScreenCapture.CaptureScreenshot("portdebug-" + sceneName + ".png");
 	}
 

@@ -19,6 +19,8 @@ public class CinemaBars : MonoBehaviour
 	private void Start()
 	{
 		idleLocalPosition = base.transform.localPosition;
+		PortWiden.Cover(base.transform); // Port-only (TT2): the bars were phone-width and left the landscape sides open
+		GetComponent<PortWiden>().margin = 1.5f; // Port-only: solid black, so overshoot is free (TT2 A3 29/12: 1.0 still stopped short at 1280x720)
 		if (!movingUpOrDown)
 		{
 			onScreenLocalPosition = new Vector3(base.transform.localPosition.x, 80f, base.transform.localPosition.z);

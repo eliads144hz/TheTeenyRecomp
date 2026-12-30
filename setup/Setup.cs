@@ -20,9 +20,9 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("TheTeenyRecomp (fan preservation project)")]
 [assembly: AssemblyProduct("TheTeenyRecomp")]
 [assembly: AssemblyCopyright("MIT licence - Claude & eliasds")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyFileVersion("1.5.5.0")]
+[assembly: AssemblyInformationalVersion("1.5.5")]
 
 static class Program
 {
@@ -51,11 +51,16 @@ static class Program
 			Pipeline.Fast(args[1], args[2] == "-" ? null : args[2], args[3], args.Length > 4 && args[4] != "-" ? args[4] : null, args.Length > 5 && args[5] == "dxt", con.WriteLine, v => { });
 			return;
 		}
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 		if (args.Length >= 4 && args[0] == "--install") // Setup.exe --install <apk> <obb or -> <dir> [Unity.exe [lang]]
 		{
 			Pipeline.Run(args[1], args[2] == "-" ? null : args[2], args[3], args.Length > 4 ? args[4] : null, args.Length > 5 ? args[5] : null, Console.WriteLine, v => { });
 			return;
 		}
+#endif
+#if !RECIPE
+		if (Pipeline.ShellPack() == null) { MessageBox.Show("shell.zip must be next to Setup.exe. / O shell.zip precisa estar ao lado do Setup.exe."); return; }
+#endif
 		Application.Run(new SetupForm());
 	}
 }
@@ -442,10 +447,13 @@ class SetupForm : Form
 			updNote.Bounds = new Rectangle(0, dxt.Bottom + 14, W, 64);
 			UpdNote();
 		}
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 		else BuildUnity(y);
+#endif
 		Build5to6();
 	}
 
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 	void BuildUnity(int y)
 	{
 		y = Para(4, T.Get("t4b"), y);
@@ -463,6 +471,7 @@ class SetupForm : Form
 		unityExe.TextChanged += (s, e) => UnityCheck();
 		UnityCheck();
 	}
+#endif
 
 	void Build5to6()
 	{
@@ -543,6 +552,7 @@ class SetupForm : Form
 		if (page == 1) next.Enabled = FilesOk();
 	}
 
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 	bool UnityOk() { return !hasUnity.Checked || Pipeline.IsUnity2017(unityExe.Text); }
 
 	void UnityCheck()
@@ -553,6 +563,9 @@ class SetupForm : Form
 		unityState.ForeColor = UnityOk() ? Color.ForestGreen : Color.Firebrick;
 		if (page == 4) next.Enabled = UnityOk();
 	}
+#else
+	bool UnityOk() { return true; } // release build: quick install only
+#endif
 
 	bool FilesOk()
 	{
@@ -602,7 +615,9 @@ class SetupForm : Form
 				string o = !apkPkg.HasScenes && obbPkg != null && obbPkg.Error == null ? obb.Text : null;
 				Action<int> prog = v => BeginInvoke((Action)(() => bar.Value = v));
 				if (fast) Pipeline.Fast(apk.Text, o, dir.Text, lang, dxt.Checked, Log, prog);
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 				else Pipeline.Run(apk.Text, o, dir.Text, hasUnity.Checked ? unityExe.Text : null, lang, Log, prog);
+#endif
 				BeginInvoke((Action)(() => Go(6)));
 			}
 			catch (Exception e)
@@ -689,13 +704,16 @@ class SetupForm : Form
 // The recipe (PLANO "Setup", 10.4): extract with AssetRipper, one Unity import, apply camada/, Unity build, copy.
 static class Pipeline
 {
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 	const string RipperUrl = "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_win_x64.zip";
 	const string RipperSha = "9a7ef0e7c5c3ea5b90b4e6d855e2d98d5f7ec8c3f9e26fccbc194c6a7b01baf7";
 	const string UnityUrl = "https://download.unity3d.com/download_unity/c663def8414c/Windows64EditorInstaller/UnitySetup64-2017.4.36f1.exe";
 	const string UnitySha = "f0837f7126fd779daffd74826a0063e7857ab37e64f8536e57cbc0cc88ba12aa";
+#endif
 
 	static string Exe { get { return AppDomain.CurrentDomain.BaseDirectory; } }
 
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 	public static void Run(string apk, string obb, string dir, string unity, string lang, Action<string> log, Action<int> progress)
 	{
 		string work = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp Setup");
@@ -748,12 +766,13 @@ static class Pipeline
 	}
 
 	static string Id(string f) { return f == null ? "-" : Path.GetFullPath(f) + "|" + new FileInfo(f).Length; }
+#endif
 
 	public static string ShellPack() { string p = Path.Combine(Exe, "shell.zip"); return File.Exists(p) ? p : null; }
 
 	// Quick install (v1.1): the player's own APK/OBB data converted for the Windows player by tools/converter (built into
 	// this exe), plus the player from shell.zip (our build without any game data). No Unity, no AssetRipper, no internet.
-	public const string Version = "1.1.0";
+	public const string Version = "1.5.5";
 
 	// The version of the TheTeenyRecomp in a folder: from v1.1 on in TeenyTitans_Data/theteenyrecomp-version.txt; v1.0 wrote none.
 	public static string InstalledVersion(string dir)
@@ -886,6 +905,7 @@ static class Pipeline
 		public override void WriteLine(string s) { f(s); }
 	}
 
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 	static void Import(string apk, string obb, string unity, string work, string files, string proj, Action<string> log, Action<int> progress)
 	{
 		log("2/6 extrair o APK / extract the APK");
@@ -905,6 +925,7 @@ static class Pipeline
 		RunUnity(unity, proj, null, Path.Combine(work, "unity-import.log"), log);
 		DiskFullCheck(Path.Combine(work, "unity-import.log")); // its exit code is 1 anyway (the raw scripts do not compile)
 	}
+#endif
 
 	// A full disk during the export or the import leaves a project with missing files; it must never be marked reusable.
 	static void DiskFullCheck(string logFile)
@@ -946,6 +967,7 @@ static class Pipeline
 			return BitConverter.ToString(h.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
 	}
 
+#if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
 	// a copy next to Setup.exe or in the work folder is used when its hash matches; otherwise download from the official site
 	static string Fetch(string name, string url, string sha, string work, Action<string> log)
 	{
@@ -1051,6 +1073,7 @@ static class Pipeline
 		log("   unity exit " + p.ExitCode + " (" + logFile + ")");
 		if (method != null && p.ExitCode != 0) throw new Exception("Unity build failed, see " + logFile);
 	}
+#endif
 
 	static void Copy(string from, string to)
 	{

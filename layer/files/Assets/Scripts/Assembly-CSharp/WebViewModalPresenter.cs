@@ -46,7 +46,7 @@ public class WebViewModalPresenter : MonoBehaviour
 		_headerText.text = "TERMS OF USE";
 		Activate();
 		CheckForWebview();
-		if (Application.internetReachability == NetworkReachability.NotReachable)
+		if (true || Application.internetReachability == NetworkReachability.NotReachable) // Port-only: never load the publisher's site; show the bundled text
 		{
 			Debug.Log("load cached terms");
 			_webView.ReferenceRectTransform = _webViewReference;
@@ -69,7 +69,7 @@ public class WebViewModalPresenter : MonoBehaviour
 		_headerText.text = "PRIVACY POLICY";
 		Activate();
 		CheckForWebview();
-		if (Application.internetReachability == NetworkReachability.NotReachable)
+		if (true || Application.internetReachability == NetworkReachability.NotReachable) // Port-only: never load the publisher's site; show the bundled text
 		{
 			Debug.Log("load cached privacy");
 			_webView.ReferenceRectTransform = _webViewReference;

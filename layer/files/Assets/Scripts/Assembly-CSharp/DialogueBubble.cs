@@ -158,7 +158,7 @@ public class DialogueBubble : MonoBehaviour
 		while (index < numChars)
 		{
 			float delay = printTextDelay;
-			if (PortPointer.MouseHeld())
+			if (PortPointer.MouseHeld() || PortKeys.ConfirmHeldForDialogue()) // Port-only: holding Enter/Space/pad A shows the whole text, as a held tap (and owns Confirm: no "can't" sound)
 			{
 				messageTextMesh.text = _formattedText;
 				index = numChars;

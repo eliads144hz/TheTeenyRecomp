@@ -27,7 +27,6 @@ public class AbilityScript_Default : AbilityScript
 	{
 		string[] parts = evt.stringParameter.Split(':');
 		string command = parts[0];
-		UnityEngine.Debug.Log("[PortBattle] abilEvent " + _abilityData.abilityName + " evt=" + evt.stringParameter); // PORTDEBUG-TEMP
 		if (command == null)
 		{
 			return;

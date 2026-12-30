@@ -40,11 +40,21 @@ public class ConversationItem
 	{
 		get
 		{
-			return ConversationItemType.Dialogue;
+			return _type;
 		}
 	}
 
 	public ConversationItem(ConversationItemType type)
 	{
+		message = string.Empty;
+		key = string.Empty;
+		_type = type;
+		if (type == ConversationItemType.ChoiceList)
+		{
+			choices = new List<Choice>();
+			choices.Add(new Choice());
+			choices.Add(new Choice());
+			choices.Add(new Choice());
+		}
 	}
 }

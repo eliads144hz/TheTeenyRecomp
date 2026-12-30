@@ -34,7 +34,7 @@ A regra do projeto desde o começo: **nenhum arquivo do jogo é distribuído**. 
   - **Shaders:** os originais estão compilados para OpenGL ES e não podem ser recuperados. O AssetRipper põe shaders "dummy" que não desenham nada direito. Veja a seção 6.
   - **Configurações de textura:** as texturas foram decodificadas dos formatos do celular (ETC/RGBA4444), e a importação padrão as comprimiria de novo. Veja a seção 6.
 
-Depois da extração, o projeto é aberto **uma vez** na Unity 2017.4.36f1 em modo batch. A importação da Unity reescreve muitos arquivos, e é sobre esse projeto já importado que a nossa camada se aplica (seção 9).
+Depois da extração, o projeto é aberto **uma vez** na Unity 2017.4.36f1 em modo batch. A importação da Unity reescreve muitos arquivos, e é sobre esse projeto já importado que a nossa camada (layer, ou seja, o código-fonte do port, pasta `layer/`) se aplica (seção 9).
 
 ## 4. Recuperando o código: do ARM64 para C#
 
@@ -106,7 +106,7 @@ Todo o C# em `Scripts/Assembly-CSharp/` é **derivado do código do jogo** (uma 
 
 - `// Port-only:` mudança feita para o PC (145 marcas), cada uma registrada em `unity-project/PORT-CHANGES.md`;
 - `// shortcut:` limite conhecido;
-- `PORTDEBUG-TEMP` código só de teste, ativado por variáveis de ambiente.
+- `PORTDEBUG-TEMP` código só de teste, ativado por variáveis de ambiente (todo removido na v1.2).
 
 ## 5. De celular para PC: o que o port acrescenta
 

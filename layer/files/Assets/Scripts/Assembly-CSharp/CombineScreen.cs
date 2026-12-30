@@ -266,7 +266,6 @@ public class CombineScreen : MonoBehaviour
 				HideCheatSheet();
 			}
 		}
-		PortShinyStep(); // PORTDEBUG-TEMP (Silkie)
 		if (_character == null || rankUpScreen.activeSelf)
 		{
 			return;
@@ -331,23 +330,6 @@ public class CombineScreen : MonoBehaviour
 			sequence.Play();
 			GFAudioManager.instance.PlayClipFromResources("Audio/SFX/sfx_menus_silkiescreen_rankupsequence", GFAudioManager.SFX_GROUP, string.Empty, 0.85f, 0f, false, false);
 		}
-	}
-
-	// PORTDEBUG-TEMP (Silkie): with env PORT_SHINY, every 8 s give the shown figure one rank the way StartCombineRoutine's
-	// rank-up branch does (full bar, shinyRank+1), and press Next on the rank-up screen 6 s after it opens.
-	private float portShinyTime; // PORTDEBUG-TEMP
-	private void PortShinyStep() // PORTDEBUG-TEMP
-	{
-		if (System.Environment.GetEnvironmentVariable("PORT_SHINY") == null || _character == null) return;
-		if (portShinyTime == 0f) portShinyTime = Time.time;
-		if (Time.time - portShinyTime < (rankUpScreen.activeSelf ? 6f : 8f)) return;
-		portShinyTime = Time.time;
-		if (rankUpScreen.activeSelf) { UnityEngine.Debug.Log("[PortShiny] next rank=" + _character.shinyRank); RankUpScreenNextClicked(); return; }
-		if (_character.shinyRank >= 3) return;
-		currentPoints = CurrentRankShinyPointsNeeded();
-		_character.shinyRank = Mathf.Min(3, _character.shinyRank + 1);
-		_character.shinyPoints = 0;
-		UnityEngine.Debug.Log("[PortShiny] " + _character.characterDefinition.characterName + " rank=" + _character.shinyRank);
 	}
 
 	private int ShinyPointsForTier(int tier, int level)

@@ -378,7 +378,6 @@ public class CameraPinchZoomer : MonoBehaviour
 	private void Update()
 	{
 		float wheel = Input.mouseScrollDelta.y;
-		if (wheel == 0f) wheel = PortPointer.TakeWheel(); // PORTDEBUG-TEMP (E): test-input wheel
 		if (!_allowPinchZoom || wheel == 0f || (wheel < 0f) == _isZoomedOut)
 		{
 			return;
@@ -601,14 +600,20 @@ public class CameraPinchZoomer : MonoBehaviour
 
 	private void HandlePanned(object sender, EventArgs e)
 	{
+		PortPanBy(panGesture.ScreenPosition, panGesture.PreviousScreenPosition);
+	}
+
+	// Port-only split of HandlePanned (as TT2's PanBy) so the pad/arrow map pan in PortKeyMove shares it.
+	public void PortPanBy(Vector2 screenPosition, Vector2 previousScreenPosition)
+	{
 		if (_allowPan)
 		{
 			Plane plane = new Plane(Vector3.up, Vector3.zero);
-			Ray ray = thisCamera.ScreenPointToRay(panGesture.ScreenPosition);
+			Ray ray = thisCamera.ScreenPointToRay(screenPosition);
 			float enter;
 			plane.Raycast(ray, out enter);
 			Vector3 point = ray.GetPoint(enter);
-			Ray ray2 = thisCamera.ScreenPointToRay(panGesture.PreviousScreenPosition);
+			Ray ray2 = thisCamera.ScreenPointToRay(previousScreenPosition);
 			plane.Raycast(ray2, out enter);
 			Vector3 point2 = ray2.GetPoint(enter);
 			panDelta = point - point2;

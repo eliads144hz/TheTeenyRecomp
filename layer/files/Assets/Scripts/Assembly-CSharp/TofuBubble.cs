@@ -313,6 +313,16 @@ public class TofuBubble : MonoBehaviour, IPoolable
 		}
 	}
 
+	// Port-only (1.5.5): the tofu key/pad button (PortBattleKeys), behind the same gates as a tap in Update.
+	public void PortKeyPress()
+	{
+		if (used || battleController.waiting || battleController.playerActionMeter.isCasting || battleController.playerPortraits.IsSelectMode)
+		{
+			return;
+		}
+		Pressed();
+	}
+
 	private void Pressed()
 	{
 		if (spinning)

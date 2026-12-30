@@ -619,7 +619,6 @@ public class PortraitSwitcher : MonoBehaviour
 
 	private void HandleOnDown(tk2dUIItem uiItem)
 	{
-		Debug.Log("[PortSwap] down " + name + " enabled=" + _isEnabled + " count=" + _characters.Count + " select=" + isSelectMode); // PORTDEBUG-TEMP
 		if (!_isEnabled || _characters.Count == 1)
 		{
 			return;
@@ -669,7 +668,6 @@ public class PortraitSwitcher : MonoBehaviour
 
 	private void HandleOnRelease()
 	{
-		Debug.Log("[PortSwap] release " + name + " enabled=" + _isEnabled + " isDown=" + isDown + " swipe=" + didSwipeOccur + " select=" + isSelectMode + " drag=" + isDragging); // PORTDEBUG-TEMP
 		if (!_isEnabled || _characters.Count == 1 || !isDown)
 		{
 			return;

@@ -6,7 +6,7 @@ Shader "Unlit/Transparent Color" {
 	SubShader {
 		Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="Transparent" }
 		Pass {
-			Cull Off ZWrite Off Lighting Off Fog { Mode Off } Blend SrcAlpha OneMinusSrcAlpha
+			Cull Back ZWrite On Lighting Off Fog { Mode Off } Blend SrcAlpha OneMinusSrcAlpha
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag

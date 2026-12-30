@@ -11,14 +11,14 @@ public static class PortPointer
 	public static bool Down, Held, Up, Fake;
 	public static Vector2 Pos;
 	public static Vector2 FakeKeys; // x: -1 A/left .. +1 D/right, y: -1 S/down .. +1 W/up
-	private static float fakeWheel; // PORTDEBUG-TEMP (E, 10.0k): "wheel -1" zooms the city out to the map like the mouse wheel
-	public static float TakeWheel() { Sample(); float w = fakeWheel; fakeWheel = 0f; return w; } // PORTDEBUG-TEMP
 
 	private static int frame = -1;
 	private static readonly Queue<string> commands = new Queue<string>();
 	private static string current;
 	private static int step, steps;
 	private static Vector2 from, to;
+	private static float t0, holdSec, totalSec; // "holddrag" runs on unscaled time, so any frame rate holds as long (TT2)
+	private const float DragSec = 0.2f;
 
 	// Drop-in replacements for Input.GetMouseButton*(0) / Input.mousePosition (used by tk2dUIManager).
 	public static bool MouseDown() { Sample(); return Down; }
@@ -36,7 +36,12 @@ public static class PortPointer
 		if (frame == Time.frameCount) return;
 		frame = Time.frameCount;
 		Down = Held = Up = false;
-		if (current == null && commands.Count > 0) Start(commands.Dequeue());
+		if (current == null && commands.Count > 0)
+		{
+			string cmd = commands.Dequeue();
+			try { Start(cmd); }
+			catch (System.Exception) { current = null; Debug.LogWarning("[PortInput] ignored malformed command: " + cmd); } // Port-only (from TT2): a typo in a debug command must not throw every frame
+		}
 		if (current == null)
 		{
 			Fake = false;
@@ -48,6 +53,18 @@ public static class PortPointer
 			return;
 		}
 		Fake = true;
+		if (current == "holddrag")
+		{
+			// press, hold still holdSec (a long-press drag starts), move for DragSec, hold holdSec, release
+			float e = Time.unscaledTime - t0;
+			Pos = Vector2.Lerp(from, to, Mathf.Clamp01((e - holdSec) / DragSec));
+			Down = step == 0;
+			Up = step > 0 && e >= totalSec;
+			Held = !Down && !Up;
+			step++;
+			if (Up) current = null;
+			return;
+		}
 		float t = steps <= 1 ? 1f : (float)step / (steps - 1);
 		if (current == "tap" || current == "drag" || current == "hold")
 		{
@@ -75,6 +92,9 @@ public static class PortPointer
 				from = to = Frac(f[1], f[2], size); steps = Mathf.Max(3, (int)(f[3] * 60)); break;
 			case "drag": // drag fx1 fy1 fx2 fy2
 				from = Frac(f[1], f[2], size); to = Frac(f[3], f[4], size); steps = 12; break;
+			case "holddrag": // holddrag fx1 fy1 fx2 fy2 [seconds]: press, hold still, move, hold, release (pad grab and drop, PortMenuNav)
+				from = Frac(f[1], f[2], size); to = Frac(f[3], f[4], size);
+				t0 = Time.unscaledTime; holdSec = p.Length > 5 ? f[5] : 0.35f; totalSec = 2f * holdSec + DragSec; steps = 1; break;
 			case "key": // key W|A|S|D seconds
 				FakeKeys = p[1] == "W" ? Vector2.up : p[1] == "S" ? Vector2.down : p[1] == "A" ? Vector2.left : Vector2.right;
 				steps = Mathf.Max(1, (int)(f[2] * 60)); break;
@@ -127,8 +147,6 @@ public static class PortPointer
 				steps = 1; break;
 			case "dump": // dump: log the [PortDebug] scene dump now (cameras, covering renderers)
 				PortDebugDump.DumpNow(); steps = 1; break;
-			case "wheel": // wheel N: one mouse-wheel notch (N<0 zooms the city out) // PORTDEBUG-TEMP (E)
-				fakeWheel = f[1]; steps = 1; break;
 			case "wait": // wait seconds
 				FakeKeys = Vector2.zero; steps = Mathf.Max(1, (int)(f[1] * 60)); break;
 			default:

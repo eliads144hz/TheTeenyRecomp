@@ -61,6 +61,9 @@ public class InitController : MonoBehaviour
 		PortDisplaySettings.ApplyFps(); // port: the player's FPS choice (Display screen) instead of a fixed 60
 		Screen.sleepTimeout = SleepTimeout.NeverSleep;
 		Input.multiTouchEnabled = multiTouchEnabled;
+		// Port-only: the binary set tk2dSystem.CurrentPlatform = GetScale() + "x" here; the port has always stayed on the 1x set (the shipped PC look).
+		// Gráficos → Texturas → Alta loads the game's own 4x set instead (applies on the next start); Automático keeps 1x.
+		if (PortGraphics.HighTextures) tk2dSystem.CurrentPlatform = PortGraphics.Scale(GetScale()) + "x";
 		DOTween.Init();
 		GameManager.instance.Init();
 		yield return new WaitForEndOfFrame();
@@ -87,7 +90,7 @@ public class InitController : MonoBehaviour
 			{
 				yield return null;
 				float elapsed = Time.time - timeStart;
-				if (videoPlayer.isPlaying && elapsed > 3f && PortPointer.MouseDown())
+				if (videoPlayer.isPlaying && elapsed > 3f && (PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 				{
 					break;
 				}
@@ -143,7 +146,7 @@ public class InitController : MonoBehaviour
 					continue;
 				}
 			}
-			if (PortPointer.MouseDown())
+			if ((PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 			{
 				break;
 			}

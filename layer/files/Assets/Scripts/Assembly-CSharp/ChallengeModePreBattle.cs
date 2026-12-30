@@ -225,7 +225,7 @@ public class ChallengeModePreBattle : MonoBehaviour
 
 	private void Update()
 	{
-		if (PortPointer.MouseDown() && rouletteAnimator.IsNamed("challengeRoulette_intro", "challengeRoulette_select") && !challengeRoulette.isSpinning)
+		if (rouletteAnimator.IsNamed("challengeRoulette_intro", "challengeRoulette_select") && !challengeRoulette.isSpinning && (PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			hideBannerDirty = true;
 		}

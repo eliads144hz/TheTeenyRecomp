@@ -52,7 +52,7 @@ public static class PortFlags
 	{
 		SceneManager.sceneLoaded += (scene, mode) =>
 		{
-			if (Debug && Environment.GetEnvironmentVariable("PORT_HIDE_DEBUG_UI") == null) return; // PORTDEBUG-TEMP: env PORT_HIDE_DEBUG_UI=1 hides them under -portdebug too
+			if (Debug) return; // -portdebug / debug.txt keep the toggles for testing
 			foreach (GameObject root in scene.GetRootGameObjects())
 			{
 				foreach (Transform t in root.GetComponentsInChildren<Transform>(true))

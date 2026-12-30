@@ -276,7 +276,6 @@ public class BattleCamera : MonoBehaviour
 
 	public void Play(string stateName, float normalizedTime = 0f)
 	{
-		Debug.Log("[PortCam] " + name + "/" + tag + " Play " + stateName + " has=" + animator.HasState(0, Animator.StringToHash("Base Layer." + stateName)) + " ctrl=" + (animator.runtimeAnimatorController ? animator.runtimeAnimatorController.name : "null") + " t=" + Time.time); // PORTDEBUG-TEMP
 		if (animator.HasState(0, Animator.StringToHash("Base Layer." + stateName)))
 		{
 			animator.Play(stateName, 0, normalizedTime);
@@ -286,7 +285,6 @@ public class BattleCamera : MonoBehaviour
 
 	public void EnableCameras(bool enable = true)
 	{
-		Debug.Log("[PortCam] " + name + "/" + tag + " EnableCameras " + enable + " t=" + Time.time); // PORTDEBUG-TEMP
 		camera.enabled = enable;
 		if (fxCamera != null)
 		{
@@ -312,7 +310,6 @@ public class BattleCamera : MonoBehaviour
 
 	public void OffsetIn(AnimationEvent evt)
 	{
-		Debug.Log("[PortCam] " + name + "/" + tag + " OffsetIn " + evt.stringParameter + " " + evt.intParameter + " t=" + Time.time); // PORTDEBUG-TEMP
 		isOffsetRunning = true;
 		if (base.tag.Equals("Player"))
 		{
@@ -384,7 +381,6 @@ public class BattleCamera : MonoBehaviour
 
 	public void OffsetOut(AnimationEvent evt)
 	{
-		Debug.Log("[PortCam] " + name + "/" + tag + " OffsetOut " + evt.intParameter + " prevMode=" + prevMode + " t=" + Time.time); // PORTDEBUG-TEMP
 		DOTween.Kill(offset);
 		otherCamera.EnableCameras(true);
 		Sequence sequence = DOTween.Sequence().OnComplete(HandleOffsetOutComplete);
@@ -537,7 +533,6 @@ public class BattleCamera : MonoBehaviour
 
 	private void Complete(AnimationEvent evt)
 	{
-		Debug.Log("[PortCam] " + name + "/" + tag + " Complete t=" + Time.time); // PORTDEBUG-TEMP
 		_isPlaying = false;
 		OnAnimationComplete();
 	}

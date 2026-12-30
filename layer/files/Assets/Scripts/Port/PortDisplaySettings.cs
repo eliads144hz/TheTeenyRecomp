@@ -5,16 +5,19 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Port-only "Display" screen (orientation, window mode, resolution, FPS limit), built from the original MoreGameSettingsMenu
+// Port-only "Display" screen (orientation, window mode, resolution, FPS limit, tips on/off), built from the original MoreGameSettingsMenu
 // so it keeps the game's art: the language row "< value >" is reused for every option.
 // Unity 2017.4 only has Screen.fullScreen; with d3d11FullscreenMode=1 fullscreen is borderless (no exclusive mode).
 public class PortDisplaySettings : MonoBehaviour
 {
 	private TextMeshPro titleText;
+	private TextMeshPro padText; // 1.5.5: "Controller found: <name>", a smaller copy of a row text between the last row and the buttons
 	private TextMeshPro orientText;
 	private TextMeshPro modeText;
 	private TextMeshPro resText;
 	private TextMeshPro fpsText;
+	private TextMeshPro tipsText;
+	private bool tipsOn;
 	private TextMeshPro applyText;
 	private TextMeshPro backText;
 	private bool portrait; // 9:16, the Android phone shape the game was made for
@@ -23,6 +26,20 @@ public class PortDisplaySettings : MonoBehaviour
 	private int fpsIndex;
 	private readonly List<int> fpsOptions = new List<int>(); // 0 = the monitor's own rate (VSync)
 	private readonly List<Resolution> resolutions = new List<Resolution>();
+	// 1.5.5: second page "Gráficos" (PortGraphics), switched with "< >" arrows beside the title. It reuses rows 0-3
+	// (AA, textures, texture filter, FPS) and hides the tips row and Apply: graphics choices apply at once.
+	// 1.5.5 round 10: third page "Controles" (PortControls, from TT2). It hides every row and Apply and shows its own panel.
+	private int page; // 0 Tela, 1 Gráficos, 2 Controles
+	private bool gfx { get { return page == 1; } }
+	private PortControls controls;
+	private GameObject controlsIcon;
+	private readonly List<GameObject> rowObjects = new List<GameObject>(); // rows 0-3 (the tips row is in displayOnly)
+	private Vector3 padTextPos;
+	private float padTextWidth;
+	private TextMeshPro[] rowTexts;
+	private float[] rowFontSizes;
+	private readonly List<GameObject> displayOnly = new List<GameObject>();
+	private string pads = "-";
 
 	public Action onBack;
 
@@ -41,18 +58,18 @@ public class PortDisplaySettings : MonoBehaviour
 		PortDisplaySettings s = root.AddComponent<PortDisplaySettings>();
 		s.titleText = Text(group.Find("TitleText"));
 
-		// Rows are the original language row (orientation) plus three copies of it (mode, resolution, FPS), scaled to fit the panel.
+		// Rows are the original language row (orientation) plus four copies of it (mode, resolution, FPS, tips), scaled to fit the panel.
 		foreach (string n in new[] { "ChangeLanguageLeft", "CurrentLanguage", "ChangeLanguageRight" })
 		{
 			Transform orig = group.Find(n);
 			Vector3 p = orig.localPosition;
-			Vector3 scale = orig.localScale * 0.85f;
-			string[] suffixes = { "", "Mode", "Res", "Fps" };
+			Vector3 scale = orig.localScale * 0.8f;
+			string[] suffixes = { "", "Mode", "Res", "Fps", "Tips" };
 			for (int i = 0; i < suffixes.Length; i++)
 			{
 				Transform row = i == 0 ? orig : UnityEngine.Object.Instantiate(orig.gameObject, group).transform;
 				row.name = orig.name + suffixes[i];
-				row.localPosition = p + new Vector3(0f, 98f - 58f * i, 0f);
+				row.localPosition = p + new Vector3(0f, 102f - 50f * i, 0f);
 				row.localScale = scale;
 			}
 		}
@@ -60,18 +77,57 @@ public class PortDisplaySettings : MonoBehaviour
 		s.modeText = Text(group.Find("CurrentLanguageMode"));
 		s.resText = Text(group.Find("CurrentLanguageRes"));
 		s.fpsText = Text(group.Find("CurrentLanguageFps"));
+		s.tipsText = Text(group.Find("CurrentLanguageTips"));
+		s.padText = UnityEngine.Object.Instantiate(s.tipsText.gameObject, group).GetComponent<TextMeshPro>();
+		s.padText.name = "PortPadText";
+		s.padText.transform.localPosition = new Vector3(0f, -128f, group.InverseTransformPoint(s.tipsText.transform.position).z); // between the last row (-103) and the buttons (-165)
+		s.padText.transform.localScale = new Vector3(0.6f, 0.78f, 1f); // a row text is 0.8 x 1.3 in group space
+		s.padText.rectTransform.sizeDelta = new Vector2(400f, s.padText.rectTransform.sizeDelta.y); // long Windows pad names
+		s.padText.enableWordWrapping = false;
+		s.padText.enableAutoSizing = true;
+		s.padText.fontSizeMin = 6f;
+		s.padText.fontSizeMax = s.tipsText.fontSize;
+		s.rowTexts = new[] { s.orientText, s.modeText, s.resText, s.fpsText };
+		s.rowFontSizes = Array.ConvertAll(s.rowTexts, t => t.fontSize);
 		Action flipOrient = () => { s.portrait = !s.portrait; s.FillResolutions(); s.ShowValues(); };
 		Action flipMode = () => { s.fullScreen = !s.fullScreen; s.ShowValues(); };
-		Click(group.Find("ChangeLanguageLeft"), flipOrient);
-		Click(group.Find("ChangeLanguageRight"), flipOrient);
-		Click(group.Find("ChangeLanguageLeftMode"), flipMode);
-		Click(group.Find("ChangeLanguageRightMode"), flipMode);
-		Click(group.Find("ChangeLanguageLeftRes"), () => s.StepRes(-1));
-		Click(group.Find("ChangeLanguageRightRes"), () => s.StepRes(1));
-		Click(group.Find("ChangeLanguageLeftFps"), () => s.StepFps(-1));
-		Click(group.Find("ChangeLanguageRightFps"), () => s.StepFps(1));
+		Click(group.Find("ChangeLanguageLeft"), s.OrGfx(0, -1, flipOrient));
+		Click(group.Find("ChangeLanguageRight"), s.OrGfx(0, 1, flipOrient));
+		Click(group.Find("ChangeLanguageLeftMode"), s.OrGfx(1, -1, flipMode));
+		Click(group.Find("ChangeLanguageRightMode"), s.OrGfx(1, 1, flipMode));
+		Click(group.Find("ChangeLanguageLeftRes"), s.OrGfx(2, -1, () => s.StepRes(-1)));
+		Click(group.Find("ChangeLanguageRightRes"), s.OrGfx(2, 1, () => s.StepRes(1)));
+		Click(group.Find("ChangeLanguageLeftFps"), s.OrGfx(3, -1, () => s.StepFps(-1)));
+		Click(group.Find("ChangeLanguageRightFps"), s.OrGfx(3, 1, () => s.StepFps(1)));
+		Action flipTips = () => { s.tipsOn = !s.tipsOn; s.ShowValues(); };
+		Click(group.Find("ChangeLanguageLeftTips"), flipTips);
+		Click(group.Find("ChangeLanguageRightTips"), flipTips);
+		foreach (string n in new[] { "ChangeLanguageLeftTips", "CurrentLanguageTips", "ChangeLanguageRightTips" })
+		{
+			s.displayOnly.Add(group.Find(n).gameObject);
+		}
+		// page arrows: copies of the first row's arrows, on the title's line
+		Transform titleT = group.Find("TitleText");
+		foreach (string n in new[] { "ChangeLanguageLeft", "ChangeLanguageRight" })
+		{
+			Transform arrow = group.Find(n);
+			Transform page = UnityEngine.Object.Instantiate(arrow.gameObject, group).transform;
+			page.name = "PortPage" + n.Substring(14); // PortPageLeft / PortPageRight
+			page.localPosition = new Vector3(arrow.localPosition.x, titleT.localPosition.y, arrow.localPosition.z);
+			page.localScale = arrow.localScale;
+			int step = n.EndsWith("Left") ? -1 : 1;
+			Click(page, () => { s.page = (s.page + step + 3) % 3; s.ShowValues(); }); // OnClick is an event, not cloned with the copy
+		}
 
+		foreach (string n in new[] { "", "Mode", "Res", "Fps" })
+		{
+			foreach (string r in new[] { "ChangeLanguageLeft", "CurrentLanguage", "ChangeLanguageRight" })
+			{
+				s.rowObjects.Add(group.Find(r + n).gameObject);
+			}
+		}
 		Transform apply = group.Find("ResetDataBtn");
+		s.displayOnly.Add(apply.gameObject);
 		apply.localPosition += new Vector3(0f, -85f, 0f);
 		s.applyText = Text(apply);
 		Click(apply, () => s.Apply());
@@ -93,10 +149,45 @@ public class PortDisplaySettings : MonoBehaviour
 				}
 			}
 		}
+		// Controles page: rows at the Display rows' heights, "Padrão" where Apply is (Apply is hidden on that page)
+		Transform rowArrowL = group.Find("ChangeLanguageLeft");
+		float z = group.InverseTransformPoint(s.tipsText.transform.position).z;
+		float[] rowY = new float[5];
+		string[] rowNames = { "", "Mode", "Res", "Fps", "Tips" };
+		for (int i = 0; i < 5; i++)
+		{
+			rowY[i] = group.Find("ChangeLanguageLeft" + rowNames[i]).localPosition.y;
+		}
+		s.controls = PortControls.Build(group, rowArrowL, group.Find("ChangeLanguageRight"), apply, apply.localPosition, s.tipsText, rowY, z);
+		s.padTextPos = s.padText.transform.localPosition;
+		s.padTextWidth = s.padText.rectTransform.sizeDelta.x;
+		s.controlsIcon = ControlsIcon(group, new Vector3(-118f, s.padTextPos.y, z));
+		s.controls.gameObject.SetActive(false); // ShowValues shows it on page 2
 		return s;
 	}
 
-	private static TextMeshPro Text(Transform t)
+	// The game-controller art TT1's own MENU card uses ("mainmenu_settings_more", IndicatorSpriteCollection, which this
+	// screen's sprites come from), shown left of the "Controle detectado" line. Null when no sprite of the group has it.
+	private static GameObject ControlsIcon(Transform group, Vector3 pos)
+	{
+		foreach (tk2dBaseSprite sp in group.GetComponentsInChildren<tk2dBaseSprite>(true))
+		{
+			if (sp.Collection == null) continue;
+			int id = sp.Collection.GetSpriteIdByName("mainmenu_settings_more", -1);
+			if (id < 0) continue;
+			GameObject go = new GameObject("PortControlsIcon");
+			go.layer = group.gameObject.layer;
+			go.transform.SetParent(group, false);
+			go.transform.localPosition = pos;
+			tk2dSprite icon = tk2dSprite.AddComponent(go, sp.Collection, id);
+			float h = icon.GetBounds().size.y;
+			if (h > 0f) icon.scale = Vector3.one * (20f / h); // about the pad line's height
+			return go;
+		}
+		return null;
+	}
+
+	internal static TextMeshPro Text(Transform t)
 	{
 		TextMeshPro tmp = t.GetComponentInChildren<TextMeshPro>(true);
 		LocalizedText lt = tmp.GetComponent<LocalizedText>();
@@ -107,7 +198,7 @@ public class PortDisplaySettings : MonoBehaviour
 		return tmp;
 	}
 
-	private static void Click(Transform t, Action a)
+	internal static void Click(Transform t, Action a)
 	{
 		tk2dUIItem item = t.GetComponent<tk2dUIItem>();
 		item.sendMessageTarget = null;
@@ -122,12 +213,13 @@ public class PortDisplaySettings : MonoBehaviour
 		fullScreen = Screen.fullScreen;
 		FillResolutions();
 		FillFps();
-		titleText.text = Language.Get("PORT_DISPLAY"); // Port-only texts live in Resources/languages/<LANG>_MENUS,GUI.txt
-		applyText.text = Language.Get("PORT_APPLY");
+		tipsOn = TipsOn;
+		applyText.text = Language.Get("PORT_APPLY"); // Port-only texts live in Resources/languages/<LANG>_MENUS,GUI.txt
 		if (backText != null)
 		{
 			backText.text = Language.Get("PORT_BACK");
 		}
+		pads = PortControls.PadNames(); // re-read on every open; tags a PlayStation pad
 		ShowValues();
 	}
 
@@ -188,21 +280,97 @@ public class PortDisplaySettings : MonoBehaviour
 		}
 	}
 
-	private void ShowValues()
+	// 1.5.5 (from TT2 PortOptions): aspect label for the resolution row; portrait sizes and odd ratios get none.
+	private static string Ratio(int w, int h)
 	{
-		orientText.text = Language.Get(portrait ? "PORT_PORTRAIT" : "PORT_LANDSCAPE");
-		modeText.text = Language.Get(fullScreen ? "PORT_FULLSCREEN" : "PORT_WINDOWED");
-		resText.text = resolutions[resIndex].width + " x " + resolutions[resIndex].height;
-		fpsText.text = fpsOptions[fpsIndex] == 0 ? Language.Get("PORT_FPS_MONITOR") : fpsOptions[fpsIndex] + " FPS";
+		float a = (float)w / h;
+		string[] names = { "4:3", "5:4", "16:10", "16:9", "21:9", "32:9" };
+		float[] vals = { 4f / 3f, 1.25f, 1.6f, 16f / 9f, 2.37f, 32f / 9f };
+		for (int i = 0; i < vals.Length; i++) if (Mathf.Abs(a - vals[i]) < 0.04f) return " (" + names[i] + ")";
+		return "";
 	}
 
-	// 30/60/120/144, only up to the monitor's rate (more frames than it shows only cost power and tear).
+	private void ShowValues()
+	{
+		titleText.text = Case(Language.Get(page == 2 ? "PORT_CONTROLS" : gfx ? "PORT_GRAPHICS" : "PORT_DISPLAY"));
+		padText.text = gfx ? Language.Get("PORT_GFX_RESTART") : Language.Get("PORT_CTRL_PAD") + ": " + (pads == "-" ? Language.Get("PORT_CTRL_NO_PAD") : pads);
+		// TT2 A3 2912a: the restart note auto-sized down to a ~2 px line; on Gráficos it is a fixed size (set below from the rows) wrapped over two lines
+		padText.enableAutoSizing = !gfx;
+		padText.enableWordWrapping = gfx;
+		padText.overflowMode = TextOverflowModes.Overflow;
+		foreach (GameObject g in displayOnly)
+		{
+			g.SetActive(page == 0);
+		}
+		foreach (GameObject g in rowObjects)
+		{
+			g.SetActive(page != 2);
+		}
+		controls.gameObject.SetActive(page == 2);
+		// the icon takes the left end of the pad line on the Controles page
+		if (controlsIcon != null) controlsIcon.SetActive(page == 2);
+		if (controlsIcon != null) controlsIcon.transform.localPosition = new Vector3(-118f, padTextPos.y - 75f, controlsIcon.transform.localPosition.z); // with the pad line, below the panel (it crossed "Padrão", A3 1.5.5)
+		padText.transform.localPosition = padTextPos + (page == 2 && controlsIcon != null ? new Vector3(12f, -75f, 0f) : gfx ? new Vector3(0f, -6f, 0f) : new Vector3(0f, -75f, 0f)); // two note lines: room above the rows' last line; on Tela below the panel, bottom centre (it sat on APLICAR, user 30/12)
+		padText.rectTransform.sizeDelta = new Vector2(page == 2 && controlsIcon != null ? padTextWidth - 45f : padTextWidth, padText.rectTransform.sizeDelta.y);
+		if (page == 2)
+		{
+			controls.Refresh();
+			return;
+		}
+		for (int i = 0; i < rowTexts.Length; i++)
+		{
+			// "Label: value" is longer than the Display values: shrink to fit on this page only
+			rowTexts[i].enableAutoSizing = true; // A3 1.5.5: Tela values were cut to "HORIZ...", "1920 x 1..."; shrink to fit on both pages
+			rowTexts[i].enableWordWrapping = false;
+			rowTexts[i].fontSizeMin = rowFontSizes[i] * 0.35f; // Gráficos "Label: value" still cut at 0.5 (A3 1.5.5)
+			rowTexts[i].fontSizeMax = rowFontSizes[i];
+			if (!gfx) rowTexts[i].fontSize = rowFontSizes[i];
+		}
+		if (gfx)
+		{
+			orientText.text = Case(Language.Get("PORT_GFX_AA") + ": " + (PortGraphics.Aa == 0 ? Language.Get("PORT_OFF") : PortGraphics.Aa + "x MSAA"));
+			modeText.text = Case(Language.Get("PORT_GFX_TEXTURES") + ": " + Language.Get(PortGraphics.HighTextures ? "PORT_GFX_TEX_HIGH" : "PORT_GFX_TEX_AUTO"));
+			resText.text = Case(Language.Get("PORT_GFX_ANISO") + ": " + Language.Get(PortGraphics.Aniso ? "PORT_ON" : "PORT_OFF"));
+			fpsText.text = Case(Language.Get("PORT_GFX_FPS") + ": " + FpsLabel(fpsOptions[fpsIndex]));
+			// TT2 RowLabelsSameSize: the four rows share the smallest auto-size so they line up
+			float min = float.MaxValue;
+			for (int i = 0; i < 4; i++) { rowTexts[i].ForceMeshUpdate(); min = Mathf.Min(min, rowTexts[i].fontSize); }
+			for (int i = 0; i < 4; i++) { rowTexts[i].fontSizeMax = min; rowTexts[i].ForceMeshUpdate(); }
+			padText.fontSize = min * 0.8f * rowTexts[0].transform.lossyScale.y / Mathf.Max(0.0001f, padText.transform.lossyScale.y); // TT2 30/12: 0.8 x the rows' real auto-sized size on screen (the note is scaled 0.78 vs the rows' 1.3)
+			return;
+		}
+		orientText.text = Language.Get(portrait ? "PORT_PORTRAIT" : "PORT_LANDSCAPE");
+		modeText.text = Language.Get(fullScreen ? "PORT_FULLSCREEN" : "PORT_WINDOWED");
+		resText.text = resolutions[resIndex].width + " x " + resolutions[resIndex].height + Ratio(resolutions[resIndex].width, resolutions[resIndex].height); // 1.5.5: "1024 x 768 (4:3)"
+		fpsText.text = FpsLabel(fpsOptions[fpsIndex]);
+		tipsText.text = Language.Get(tipsOn ? "PORT_TIPS_ON" : "PORT_TIPS_OFF");
+	}
+
+	// TT2 PortOptions.Case: our labels follow the case of the screen's own label (TT1's "TELA" text is upper case in most languages).
+	private static string Case(string text)
+	{
+		string stock = Language.Get("PORT_DISPLAY");
+		return stock.Length > 0 && stock == stock.ToUpperInvariant() ? text.ToUpperInvariant() : text;
+	}
+
+	// The small tip pop-ups (TutorialBase subclasses, Tutorial_Battle_CastAbility); the main tutorial is not affected.
+	// Off only keeps them from starting: they are not marked as seen, so turning tips back on shows the unseen ones.
+	public static bool TipsOn
+	{
+		get { return PlayerPrefs.GetInt("PortTips", 1) != 0; }
+	}
+
+	private static string FpsLabel(int fps)
+	{
+		return fps == 0 ? Language.Get("PORT_FPS_MONITOR") : fps < 0 ? Language.Get("PORT_GFX_UNLIMITED") : fps + " FPS";
+	}
+
+	// 30/60/120/144, only up to the monitor's rate (more frames than it shows only cost power and tear), then -1 = unlimited (1.5.5).
 	private void FillFps()
 	{
 		fpsOptions.Clear();
-		fpsOptions.Add(0);
 		int hz = Screen.currentResolution.refreshRate;
-		foreach (int f in new[] { 30, 60, 120, 144 })
+		foreach (int f in PortGraphics.FpsOptions)
 		{
 			if (f <= hz + 1 || hz <= 0)
 			{
@@ -210,6 +378,35 @@ public class PortDisplaySettings : MonoBehaviour
 			}
 		}
 		fpsIndex = Mathf.Max(0, fpsOptions.IndexOf(PlayerPrefs.GetInt(FpsKey, 0)));
+	}
+
+	// On the Gráficos page a row's arrows change a PortGraphics pref at once; on the Display page they run the original action.
+	private Action OrGfx(int row, int d, Action display)
+	{
+		return () =>
+		{
+			if (!gfx)
+			{
+				display();
+				return;
+			}
+			if (row == 0)
+			{
+				int i = Array.IndexOf(PortGraphics.AaOptions, PortGraphics.Aa);
+				PortGraphics.Set("PORT_GFX_AA", PortGraphics.AaOptions[(Mathf.Max(0, i) + d + PortGraphics.AaOptions.Length) % PortGraphics.AaOptions.Length]);
+			}
+			else if (row == 1 || row == 2)
+			{
+				string key = row == 1 ? "PORT_GFX_TEX" : "PORT_GFX_ANISO";
+				PortGraphics.Set(key, (row == 1 ? PortGraphics.HighTextures : PortGraphics.Aniso) ? 0 : 1); // current value, defaults included
+			}
+			else
+			{
+				StepFps(d);
+				PortGraphics.Set(FpsKey, fpsOptions[fpsIndex]); // the Display page's Apply saves the same index, so the two pages agree
+			}
+			ShowValues();
+		};
 	}
 
 	private void StepFps(int d)
@@ -225,26 +422,7 @@ public class PortDisplaySettings : MonoBehaviour
 	// of it (60 on 60/120 Hz, 30 on 60 Hz): then VSync every n-th refresh gives even frame pacing and no tearing.
 	public static void ApplyFps()
 	{
-		int fps = PlayerPrefs.GetInt(FpsKey, 0);
-		string env = Environment.GetEnvironmentVariable("PORT_FPS"); // PORTDEBUG-TEMP: tests set the limit without touching the shared PlayerPrefs
-		if (env != null) fps = int.Parse(env);
-		int hz = Screen.currentResolution.refreshRate;
-		QualitySettings.vSyncCount = 1;
-		Application.targetFrameRate = -1;
-		if (fps == 0)
-		{
-			return;
-		}
-		for (int n = 1; n <= 4; n++)
-		{
-			if (Mathf.Abs(hz - fps * n) <= 1)
-			{
-				QualitySettings.vSyncCount = n;
-				return;
-			}
-		}
-		QualitySettings.vSyncCount = 0;
-		Application.targetFrameRate = fps;
+		PortGraphics.ApplyFps(); // 1.5.5: moved to the shared PortGraphics (same logic, plus -1 = unlimited); name kept for the callers
 	}
 
 	private void StepRes(int d)
@@ -255,8 +433,16 @@ public class PortDisplaySettings : MonoBehaviour
 
 	private void Apply()
 	{
+		int prevW = Screen.width;
+		int prevH = Screen.height;
+		bool prevFull = Screen.fullScreen;
+		if (resolutions[resIndex].width != prevW || resolutions[resIndex].height != prevH || fullScreen != prevFull)
+		{
+			PortResolutionConfirm.Show(prevW, prevH, prevFull);
+		}
 		Screen.SetResolution(resolutions[resIndex].width, resolutions[resIndex].height, fullScreen); // Unity saves this itself
 		PlayerPrefs.SetInt(FpsKey, fpsOptions[fpsIndex]);
+		PlayerPrefs.SetInt("PortTips", tipsOn ? 1 : 0);
 		PlayerPrefs.Save();
 		ApplyFps();
 	}
@@ -273,7 +459,6 @@ public class PortDisplaySettings : MonoBehaviour
 		DontDestroyOnLoad(go);
 		go.AddComponent<OrientationWatcher>();
 		ApplyFps();
-		if (Environment.GetEnvironmentVariable("PORT_FPSLOG") != null) go.AddComponent<FpsLog>(); // PORTDEBUG-TEMP: tests read the real frame rate from the log
 		sceneLoadedPortrait = Screen.width < Screen.height;
 		SceneManager.sceneLoaded += (scene, mode) => sceneLoadedPortrait = Screen.width < Screen.height;
 	}
@@ -286,25 +471,6 @@ public class PortDisplaySettings : MonoBehaviour
 #else
 	private static bool ClipCursor(IntPtr rect) { return false; }
 #endif
-
-	private class FpsLog : MonoBehaviour // PORTDEBUG-TEMP
-	{
-		private int frames;
-		private float start = -1f;
-
-		private void Update()
-		{
-			if (start < 0f) { start = Time.realtimeSinceStartup; frames = 0; return; }
-			frames++;
-			float t = Time.realtimeSinceStartup - start;
-			if (t >= 5f)
-			{
-				Debug.Log("[PortFps] " + (frames / t).ToString("0.0") + " fps (setting " + PlayerPrefs.GetInt(FpsKey, 0) + ", vSync " + QualitySettings.vSyncCount + ", target " + Application.targetFrameRate + ", monitor " + Screen.currentResolution.refreshRate + " Hz, scene " + SceneManager.GetActiveScene().name + ")");
-				start = Time.realtimeSinceStartup;
-				frames = 0;
-			}
-		}
-	}
 
 	private class OrientationWatcher : MonoBehaviour
 	{

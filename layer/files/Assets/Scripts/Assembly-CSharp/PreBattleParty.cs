@@ -217,23 +217,6 @@ public class PreBattleParty : MonoBehaviour
 		}
 	}
 
-	// PORTDEBUG-TEMP (10.0d): env PORT_PREBATTLE_TEAM=uid,uid,uid puts those squad figures on the center/left/right pads the way a slot tap + pad tap does.
-	public bool PortPlaceTeam() // PORTDEBUG-TEMP
-	{
-		string v = System.Environment.GetEnvironmentVariable("PORT_PREBATTLE_TEAM");
-		if (string.IsNullOrEmpty(v)) return false;
-		string[] uids = v.Split(',');
-		PreBattleArrow[] pads = { handheldConsole.centerArrow, handheldConsole.leftArrow, handheldConsole.rightArrow };
-		for (int i = 0; i < uids.Length && i < 3; i++)
-		{
-			selectedSlot = slots.Find((MySquadSlot s) => s.character != null && s.character.characterDefinition.uid.ToString() == uids[i]);
-			if (selectedSlot == null) { UnityEngine.Debug.Log("[PortTeam] no squad slot for " + uids[i]); continue; }
-			HandleOnClickArrow(pads[i].uiItem);
-		}
-		UnityEngine.Debug.Log("[PortTeam] team=" + string.Join(",", _player.activeTeam.ConvertAll((Character c) => c.characterDefinition.uid.ToString()).ToArray()));
-		return true;
-	}
-
 	public void EnableButtons(bool enable = true)
 	{
 		for (int i = 0; i < slots.Count; i++)

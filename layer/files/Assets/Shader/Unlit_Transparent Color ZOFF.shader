@@ -4,9 +4,9 @@ Shader "Unlit/Transparent Color ZOFF" {
 		_Color ("Main Color", Color) = (1,1,1,1)
 	}
 	SubShader {
-		Tags { "Queue"="Overlay" "IgnoreProjector"="True" "RenderType"="Transparent" }
+		Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="Transparent" }
 		Pass {
-			Cull Off ZWrite Off Lighting Off Fog { Mode Off } Blend SrcAlpha OneMinusSrcAlpha ZTest Always
+			Cull Back ZWrite Off Lighting Off Fog { Mode Off } Blend SrcAlpha OneMinusSrcAlpha // K3 k15: original GLES program / render state (ZWrite off, ZTest LEqual, as the original)
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag

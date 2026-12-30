@@ -689,10 +689,7 @@ public class ActionMeter : MonoBehaviour
 	{
 		AbilityData ability = button.abilityData;
 		bool isShiny = _character.character.IsAbilityShiny(ability);
-		bool portInstant = false; // PORTDEBUG-TEMP (10.0k): same Random call as the original condition, logged
-		if (ability.castTime > 0f && isShiny && ability.shinyEffect.effectType == AbilityShinyEffectType.InstantCast) { float portRoll = UnityEngine.Random.value; portInstant = portRoll <= (System.Environment.GetEnvironmentVariable("PORT_SHINY_P1") != null ? 1f : ability.shinyEffect.probability); UnityEngine.Debug.Log("[PortShinyFx] InstantCast " + ability.abilityNameKey + " p=" + ability.shinyEffect.probability + " roll=" + portRoll + " fired=" + portInstant); } // PORTDEBUG-TEMP
-		if (isShiny) UnityEngine.Debug.Log("[PortShinyFx] use " + _character.character.characterDefinition.characterName + " " + ability.abilityNameKey + " type=" + ability.shinyEffect.effectType + " trigger=" + ability.shinyEffect.triggerType + " p=" + ability.shinyEffect.probability); // PORTDEBUG-TEMP
-		if (ability.castTime > 0f && !portInstant) // PORTDEBUG-TEMP: was (!isShiny || effectType != InstantCast || Random.value > probability)
+		if (ability.castTime > 0f && (!isShiny || ability.shinyEffect.effectType != AbilityShinyEffectType.InstantCast || UnityEngine.Random.value > ability.shinyEffect.probability))
 		{
 			_isCasting = true;
 			interruptResult = null;
@@ -711,7 +708,6 @@ public class ActionMeter : MonoBehaviour
 			fillCastSprite.width = 0f;
 			fillCastSprite.gameObject.SetActive(true);
 			initialTarget = _character.character;
-			if (isShiny && ability.shinyEffect.effectType == AbilityShinyEffectType.IgnoreInterrupt) UnityEngine.Debug.Log("[PortShinyFx] IgnoreInterrupt " + ability.abilityNameKey); // PORTDEBUG-TEMP
 			if (!isShiny || ability.shinyEffect.effectType != AbilityShinyEffectType.IgnoreInterrupt)
 			{
 				initialTarget.InterruptReceived += HandleInterruptReceived;
@@ -777,7 +773,6 @@ public class ActionMeter : MonoBehaviour
 			}
 		}
 		OnAbilityUsed(ability);
-		if (isShiny && ability.shinyEffect.effectType == AbilityShinyEffectType.NoBarCost) UnityEngine.Debug.Log("[PortShinyFx] NoBarCost " + ability.abilityNameKey); // PORTDEBUG-TEMP
 		if (!isShiny || ability.shinyEffect.effectType != AbilityShinyEffectType.NoBarCost)
 		{
 			tk2dSlicedSpriteHelper barChunk = UnityEngine.Object.Instantiate(fillSprite);

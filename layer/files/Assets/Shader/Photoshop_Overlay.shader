@@ -6,7 +6,7 @@ Shader "Photoshop/Overlay" {
 	SubShader {
 		Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="Transparent" }
 		Pass {
-			Cull Off ZWrite Off Lighting Off Fog { Mode Off } Blend SrcAlpha OneMinusSrcAlpha
+			Cull Off ZWrite Off Lighting Off Fog { Mode Off } Blend DstColor SrcColor // K3 k15: original GLES program / render state
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
@@ -21,7 +21,7 @@ v2f vert(a2v v) {
 }
 fixed3 tint(fixed3 c) { return lerp(c, _TintColor.rgb, _TintColor.a); }
 
-fixed4 frag(v2f i) : SV_Target { return tex2D(_MainTex, i.uv) * _Color; }
+fixed4 frag(v2f i) : SV_Target { fixed4 t = tex2D(_MainTex, i.uv); fixed4 f = fixed4(i.color.rgb * t.rgb * 1.5 * _Color.rgb, i.color.a * t.a * _Color.a); return lerp(fixed4(0.5, 0.5, 0.5, 0.5), f, f.a); } // K3 k15: original GLES program / render state (2x overlay)
 ENDCG
 		}
 	}

@@ -144,7 +144,6 @@ public class CityShop : MonoBehaviour, IInteractiveBuilding
 	{
 		yield return new WaitForEndOfFrame();
 		SetupCityShop();
-		if (!isFlashSaleShop && System.Environment.GetEnvironmentVariable("PORT_SHOP") != null) StartCoroutine(PortEnterShop()); // PORTDEBUG-TEMP
 	}
 
 	private void SetupCityShop()
@@ -607,18 +606,6 @@ public class CityShop : MonoBehaviour, IInteractiveBuilding
 			}
 			FlashSaleController.instance.EndFlashSale(true);
 		}
-		EnterShop();
-	}
-
-	// PORTDEBUG-TEMP: env PORT_SHOP=1 enters the first open, non flash-sale shop 6 s after the city shows (once per run).
-	private static bool portShopEntered; // PORTDEBUG-TEMP
-	private IEnumerator PortEnterShop() // PORTDEBUG-TEMP
-	{
-		while (TitleScreenController.instance != null && TitleScreenController.instance.titleScreenActive) yield return null;
-		yield return new WaitForSeconds(6f);
-		if (portShopEntered || !isOpen) yield break;
-		portShopEntered = true;
-		UnityEngine.Debug.Log("[PortShop] enter " + name);
 		EnterShop();
 	}
 

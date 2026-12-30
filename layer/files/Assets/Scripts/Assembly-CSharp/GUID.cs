@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [ExecuteInEditMode]
@@ -11,18 +12,24 @@ public class GUID : MonoBehaviour
 	{
 		get
 		{
-			return null;
+			return guid;
 		}
 		set
 		{
+			guid = value;
 		}
 	}
 
 	private void Awake()
 	{
+		if (string.IsNullOrEmpty(guid))
+		{
+			guid = Guid.NewGuid().ToString();
+		}
 	}
 
 	public void GenerateNewGUID()
 	{
+		guid = Guid.NewGuid().ToString();
 	}
 }

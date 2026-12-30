@@ -71,7 +71,6 @@ public abstract class BattlePickup : MonoBehaviour, IPoolable
 	private void Update()
 	{
 		lifetime -= Time.deltaTime;
-		if (!isCollected && _isPlayerPickup && System.Environment.GetEnvironmentVariable("PORT_PLAYER_AI") != null && duration - lifetime > 1f) HandleOnDown(); // PORTDEBUG-TEMP (E): the AI side also collects its pickups
 		if (!isCollected && !_isPlayerPickup)
 		{
 			enemyCollectTime -= Time.deltaTime;
@@ -137,7 +136,6 @@ public abstract class BattlePickup : MonoBehaviour, IPoolable
 		{
 			return;
 		}
-		UnityEngine.Debug.Log("[PortShinyFx] pickup collected " + GetType().Name + " player=" + _isPlayerPickup); // PORTDEBUG-TEMP (E)
 		isBlinking = false;
 		isCollected = true;
 		base.transform.DOKill(false);

@@ -18,6 +18,10 @@ public class DialogueChoiceButton : MonoBehaviour
 		}
 		set
 		{
+			if (_choice != value)
+			{
+				_choice = value;
+			}
 		}
 	}
 

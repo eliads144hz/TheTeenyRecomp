@@ -63,7 +63,7 @@ public class VictoryScreen : MonoBehaviour
 
 	private void Update()
 	{
-		if (waitForTap && PortPointer.MouseDown())
+		if (waitForTap && (PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			waitForTap = false;
 			StartCoroutine(CollectCoins());

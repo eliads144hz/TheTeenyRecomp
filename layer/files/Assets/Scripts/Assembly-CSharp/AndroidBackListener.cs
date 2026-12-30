@@ -50,7 +50,7 @@ public class AndroidBackListener : MonoBehaviour
 
 	private void Update()
 	{
-		if (Input.GetKeyDown(KeyCode.Escape) && !inputDirty && (Time.time - lastUsed > 0.01f || paused))
+		if (((Input.GetKeyDown(KeyCode.Escape) && !PortKeys.Quiet() /* Port-only: Esc cancels a key capture only (PortControls) */) || PortKeys.Pressed(PortKeys.Pause)) && !inputDirty && (Time.time - lastUsed > 0.01f || paused)) // Port-only: pad Menu/Start = Esc
 		{
 			lastUsed = Time.time;
 			lastInputNotUsed = false;

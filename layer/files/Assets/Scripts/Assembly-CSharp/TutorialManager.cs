@@ -51,6 +51,7 @@ public class TutorialManager : MonoBehaviour
 
 	private void Start()
 	{
+		PortWiden.Cover(blackFade != null ? blackFade.transform : null); // Port-only: the tips' dim was phone-width in landscape
 		pauseManager = PauseManager.instance;
 		if (pauseManager != null)
 		{
@@ -235,6 +236,7 @@ public class TutorialManager : MonoBehaviour
 
 	private void _ShowHeader(string message, float offset)
 	{
+		_RemoveHeader(); // Port-only: the tips call ShowHeader twice in a row; the first header stayed on screen after RemoveHeader
 		TutorialPopUp header = ObjectPool.GetObjectFromResource<TutorialPopUp>("Prefabs/GUI/Tutorial/Tutorial_Header", Vector3.zero, true);
 		header.text.text = message;
 		header.gameObject.SetLayerRecursively(LayerMask.NameToLayer("Tutorial_FitVisible"));

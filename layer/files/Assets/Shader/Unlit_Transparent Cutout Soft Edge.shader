@@ -7,7 +7,7 @@ Shader "Unlit/Transparent Cutout Soft Edge" {
 	SubShader {
 		Tags { "Queue"="AlphaTest" "IgnoreProjector"="True" "RenderType"="TransparentCutout" }
 		Pass {
-			Cull Off Lighting Off
+			Cull Back Lighting Off // K3 k15: original GLES program / render state
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
@@ -22,11 +22,11 @@ v2f vert(a2v v) {
 }
 fixed3 tint(fixed3 c) { return lerp(c, _TintColor.rgb, _TintColor.a); }
 
-fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv); clip(c.a - _Cutoff); c.rgb = tint(c.rgb); return c; }
+fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv); clip(c.a - _Cutoff); c.rgb += _TintColor.rgb * _TintColor.a; return c; } // K3 k15: original GLES program / render state (additive tint)
 ENDCG
 		}
 		Pass {
-			Cull Off Lighting Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
+			Cull Back Lighting Off ZWrite Off ZTest Less Blend SrcAlpha OneMinusSrcAlpha // K3 k15: original GLES program / render state
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
@@ -41,7 +41,7 @@ v2f vert(a2v v) {
 }
 fixed3 tint(fixed3 c) { return lerp(c, _TintColor.rgb, _TintColor.a); }
 
-fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv); clip(_Cutoff - c.a); c.rgb = tint(c.rgb); return c; }
+fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv); clip(_Cutoff - c.a); c.rgb += _TintColor.rgb * _TintColor.a; return c; } // K3 k15: original GLES program / render state (additive tint)
 ENDCG
 		}
 	}

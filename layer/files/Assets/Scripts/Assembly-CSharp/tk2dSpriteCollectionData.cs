@@ -242,6 +242,32 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 		inst.materialIdsValid = true;
 	}
 
+	// Port-only: perf (O3 o9, user's choice): character art atlases (dialogue portraits, shop keepers, quest items) are packed
+	// to DXT5 after the decode: a quarter of their RAM/VRAM. Backdrops, plates, overlays, loading/splash and GUI atlases
+	// (gradients, text) stay RGBA32 so they never band or blur. shortcut: chosen by collection name; add a name if one shows blocks.
+	private static readonly System.Text.RegularExpressions.Regex PortCompressNames = new System.Text.RegularExpressions.Regex("^(Dialogue|Portraits|QuestItem|Jailbird|LOSNinja)|Shop_SpriteCollection");
+	private static readonly bool portDebug = Array.IndexOf(Environment.GetCommandLineArgs(), "-portdebug") >= 0;
+	private static long portSaved;
+
+	private void PortCompress(Texture2D t)
+	{
+		if (!PortCompressNames.IsMatch(spriteCollectionName ?? "") || t.width % 4 != 0 || t.height % 4 != 0)
+		{
+			return;
+		}
+		t.Compress(true);
+		if (t.format != TextureFormat.DXT5 && t.format != TextureFormat.DXT1)
+		{
+			return;
+		}
+		long saved = (long)t.width * t.height * (t.format == TextureFormat.DXT5 ? 6 : 7) / 2; // ARGB32 4 B/px -> DXT5 1, DXT1 0.5
+		portSaved += saved;
+		if (portDebug)
+		{
+			Debug.Log("[Port] tk2d compressed " + spriteCollectionName + " " + t.width + "x" + t.height + " to " + t.format + ": saved " + (saved >> 20) + " MB (total " + (portSaved >> 20) + " MB)");
+		}
+	}
+
 	private void Init()
 	{
 		if (materialInsts != null && !unloadDirty)
@@ -268,9 +294,16 @@ public class tk2dSpriteCollectionData : MonoBehaviour
 				for (int i = 0; i < pngTextures.Length; i++)
 				{
 					Texture2D texture2D = new Texture2D(4, 4, TextureFormat.ARGB32, textureMipMaps);
-					texture2D.LoadImage(pngTextures[i].bytes);
+					TextAsset png = pngTextures[i]; // kept loaded: DayNightCard.PortExtendCard decodes these bytes again (o8 unload reverted, A3 2912f NRE)
+					if (png == null)
+					{
+						Debug.LogError("[Port] tk2d " + name + ": png atlas " + i + " missing"); // Port-only (O3): missing art, never a throw
+						continue;
+					}
+					texture2D.LoadImage(png.bytes);
 					textureInsts[i] = texture2D;
 					texture2D.filterMode = textureFilterMode;
+					PortCompress(texture2D); // Port-only: perf (O3 o9)
 					texture2D.Apply(textureMipMaps, true);
 				}
 			}

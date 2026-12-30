@@ -13,7 +13,7 @@ public class WaitForTap : CustomYieldInstruction
 				isFirstFrame = false;
 				return true;
 			}
-			return !PortPointer.MouseDown(); // original: PortPointer.MouseDown()
+			return !(PortPointer.MouseDown() || PortKeys.ConfirmDown()); // original: PortPointer.MouseDown()
 		}
 	}
 }

@@ -1460,7 +1460,6 @@ public class Character
 		if (!damageResult.isDodged)
 		{
 			hitPoints = _hitPoints - damageResult.totalDamage;
-			UnityEngine.Debug.Log("[PortBattle] damage " + characterDefinition.characterName + " -" + damageResult.totalDamage + " hp=" + _hitPoints + "/" + maxHitPoints); // PORTDEBUG-TEMP
 			if (damageResult.totalDamage > 0)
 			{
 				InterruptResult interruptResult = new InterruptResult(true, true);

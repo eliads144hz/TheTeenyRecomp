@@ -97,7 +97,7 @@ public class ChallengeRoulette : MonoBehaviour
 		rouletteSprite.StartRoulette();
 		yield return new WaitForSeconds(1f);
 		GFAudioManager.instance.PlayClipFromResources("Audio/SFX/sfx_battle_tofu_rouletteloop", GFAudioManager.SFX_GROUP, "roulette", 1f, 0f, true, false);
-		while (!PortPointer.MouseDown())
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			yield return null;
 		}

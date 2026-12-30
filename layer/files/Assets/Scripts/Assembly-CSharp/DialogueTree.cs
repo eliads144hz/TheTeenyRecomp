@@ -1285,8 +1285,9 @@ public class DialogueTree : MonoBehaviour
 				GFAudioManager.instance.PlayClip(dialogue.clip, 1f, false, 0f, 128, GFAudioManager.VOICEOVER_GROUP, false);
 			}
 			yield return StartCoroutine(bubble.Print());
+			yield return null; // Port-only (TT2 30/12): the press that completed the text must not also advance the bubble
 			activeBubbles.Insert(0, bubble);
-			while (!PortPointer.MouseDown() || exitButtonDown)
+			while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown()) || exitButtonDown) // Port-only: Enter/Space/pad A advance too (PortKeys.Confirm)
 			{
 				yield return null;
 			}
@@ -1565,7 +1566,7 @@ public class DialogueTree : MonoBehaviour
 			{
 				yield return null;
 			}
-			while (!PortPointer.MouseDown())
+			while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too
 			{
 				yield return null;
 			}

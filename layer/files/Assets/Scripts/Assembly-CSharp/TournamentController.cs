@@ -170,7 +170,11 @@ public class TournamentController : MonoBehaviour
 		backgroundSprite.scale = new Vector3(2.2f, 2.2f, 1f);
 		Bounds untrimmedBounds = backgroundSprite.GetCurrentSpriteDef().GetUntrimmedBounds();
 		// Port-only: on 16:9 the art (sized for the 384-wide phone view) would leave bars at the sides; scale it to cover.
-		float coverScale = VisibleNativeWidth() * 1.02f / untrimmedBounds.size.x; // 2% margin: the art has a dark edge column
+		// Round 18: measured on the drawn (trimmed) mesh and on its narrower side of the pivot, so transparent padding or an off-centre
+		// trim can't leave a strip at either edge (the untrimmed width overstated the art).
+		Bounds drawn = backgroundSprite.GetCurrentSpriteDef().GetBounds();
+		float half = Mathf.Min(-drawn.min.x, drawn.max.x);
+		float coverScale = half > 0.01f ? VisibleNativeWidth() * 0.5f * 1.02f / half : VisibleNativeWidth() * 1.02f / untrimmedBounds.size.x; // 2% margin: the art has a dark edge column
 		if (coverScale > 2.2f)
 		{
 			backgroundSprite.scale = new Vector3(coverScale, coverScale, 1f);
@@ -343,7 +347,7 @@ public class TournamentController : MonoBehaviour
 		bool canceledByTap = false;
 		while (tween.IsPlaying())
 		{
-			if (PortPointer.MouseDown()) // Port-only: PortPointer replaces Input.GetMouseButtonDown(0) throughout this class (mouse + -portdebug test taps)
+			if ((PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: PortPointer replaces Input.GetMouseButtonDown(0) throughout this class (mouse + -portdebug test taps)
 			{
 				tween.Complete();
 				canceledByTap = true;
@@ -544,12 +548,7 @@ public class TournamentController : MonoBehaviour
 		scrollableArea.backgroundUIItem.enabled = true;
 		nextButton.enabled = true;
 		exitButton.enabled = true;
-		if (System.Environment.GetEnvironmentVariable("PORT_TOURNY_SCREEN") != null && !portScreenChanged) { portScreenChanged = true; bool portrait = System.Environment.GetEnvironmentVariable("PORT_TOURNY_SCREEN") == "portrait"; UnityEngine.Debug.Log("[PortTournyScreen] " + (portrait ? "portrait" : "resize")); Screen.SetResolution(portrait ? 540 : 1280, portrait ? 960 : 720, false); if (portrait) yield break; yield return new WaitForSeconds(2f); } // PORTDEBUG-TEMP (10.2d): flip or resize the window inside the tournament, once
-		if (System.Environment.GetEnvironmentVariable("PORT_TOURNAMENT_WIN") != null) { yield return new WaitForSeconds(1f); StartCoroutine(PlayTournamentVictory()); yield break; } // PORTDEBUG-TEMP (10.2d): the real victory path without the battles
-		if (System.Environment.GetEnvironmentVariable("PORT_TOURNAMENT_AUTO") != null) { yield return new WaitForSeconds(1f); HandleOnNextClick(); } // PORTDEBUG-TEMP (10.2d): plays the next round by itself
 	}
-
-	private static bool portScreenChanged; // PORTDEBUG-TEMP (10.2d)
 
 	[DebuggerHidden]
 	private IEnumerator ActivateTofu()
@@ -579,7 +578,7 @@ public class TournamentController : MonoBehaviour
 		}
 		enemyPortrait.tofuSpriteRoulette.StartRoulette();
 		GFAudioManager.instance.PlayClipFromResources("Audio/SFX/sfx_battle_tofu_rouletteloop", GFAudioManager.SFX_GROUP, "roulette", 1f, 0f, true, false);
-		while (!PortPointer.MouseDown())
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			yield return null;
 		}
@@ -757,7 +756,7 @@ public class TournamentController : MonoBehaviour
 	private IEnumerator ApplySpicyTofu(int value)
 	{
 		nextBattleDefinition.startingAttackBonus = value;
-		while (!PortPointer.MouseDown())
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			yield return null;
 		}
@@ -869,7 +868,7 @@ public class TournamentController : MonoBehaviour
 		figureReveal.figuresDiscoveredAmt.gameObject.transform.parent.gameObject.SetActive(isNewFigure);
 		figureReveal.figuresDiscoveredAmt.text = Player.instance.charactersAcquired.Count.ToString() + "/" + (GameManager.instance.characterDatabase.totalCharacters - 1).ToString();
 		figureReveal.figureRevealToyBox.figure.transform.DOLocalRotate(new Vector3(0f, 900f, 0f), 25f, RotateMode.FastBeyond360);
-		while (!PortPointer.MouseDown())
+		while (!(PortPointer.MouseDown() || PortKeys.ConfirmDown())) // Port-only: Enter/Space/pad A too (PortKeys.Confirm)
 		{
 			yield return null;
 		}

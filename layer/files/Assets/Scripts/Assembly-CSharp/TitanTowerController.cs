@@ -113,6 +113,12 @@ public class TitanTowerController : MonoBehaviour
 	{
 		_instance = this;
 		gameLinkCanvas.SetActive(false);
+		// Port-only: the shipped scene keeps the Go Figure "Game Link Button" inactive; on PC it exports gamelink.txt, so show it.
+		Transform gameLinkBtn = gameLinkCanvas.transform.Find("Game Link Button");
+		if (gameLinkBtn != null)
+		{
+			gameLinkBtn.gameObject.SetActive(true);
+		}
 		if (touchDebugger == null)
 		{
 			touchDebugger = Object.FindObjectOfType<TouchDebugger>();
@@ -216,7 +222,6 @@ public class TitanTowerController : MonoBehaviour
 		SwipeManager.instance.SwipeOccurred += HandleSwipeOccurred;
 		yield return new WaitForSeconds(1f);
 		gameLinkCanvas.SetActive(true);
-		if (System.Environment.GetEnvironmentVariable("PORT_SHINY") != null) { yield return new WaitForSeconds(3f); Character pc = Player.instance.activeParty[int.Parse(System.Environment.GetEnvironmentVariable("PORT_SHINY"))]; HandleCharacterSelected(pc); yield return new WaitForSeconds(3f); combineScreen.character = pc; ShowPage("combineScreen"); } // PORTDEBUG-TEMP (Silkie): env PORT_SHINY=<party index> opens that figure's Silkie screen
 	}
 
 	private void HandleSwipeOccurred(SwipeResult swipeResult)

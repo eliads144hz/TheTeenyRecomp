@@ -25,7 +25,7 @@ fixed3 tint(fixed3 c) { return lerp(c, _TintColor.rgb, _TintColor.a); }
 samplerCUBE _ToonShade;
 fixed3 toon(v2f i) { return texCUBE(_ToonShade, normalize(i.n)).rgb; }
 
-fixed4 frag(v2f i) : SV_Target { fixed4 c = _Color * tex2D(_MainTex, i.uv); return fixed4(tint(2.0 * toon(i) * c.rgb), c.a); }
+fixed4 frag(v2f i) : SV_Target { fixed4 c = _Color * tex2D(_MainTex, i.uv); return fixed4(2.0 * toon(i) * c.rgb + _TintColor.rgb * _TintColor.a, c.a); } // K3 k15: original GLES program / render state (additive tint)
 ENDCG
 		}
 	}

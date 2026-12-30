@@ -1877,7 +1877,6 @@ public class Player
 			playerData.triggers = new List<string>();
 		}
 		_triggers.AddRange(playerData.triggers);
-		if (System.Environment.GetEnvironmentVariable("PORT_ADD_TRIGGERS") != null) _triggers.AddRange(System.Environment.GetEnvironmentVariable("PORT_ADD_TRIGGERS").Split(',')); // PORTDEBUG-TEMP
 		if (playerData.inventory == null)
 		{
 			playerData.inventory = new List<InventoryItemData>();
@@ -1986,41 +1985,6 @@ public class Player
 			}
 		}
 		Debug.Log("Loaded File");
-		PortAddCharacters(); // PORTDEBUG-TEMP
-	}
-
-	// PORTDEBUG-TEMP: env PORT_ADD_CHARACTERS = comma list of character uids; each is owned, put in the squad and (up to 3) in the team.
-	private void PortAddCharacters()
-	{
-		// PORTDEBUG-TEMP: env PORT_ADD_MISSIONS = comma list of mission uids; each is added (as its NPC would) and pinned.
-		string ms = System.Environment.GetEnvironmentVariable("PORT_ADD_MISSIONS");
-		if (!string.IsNullOrEmpty(ms)) foreach (string m in ms.Split(',')) { AddMission(int.Parse(m)); PinMission(int.Parse(m)); }
-		string v = System.Environment.GetEnvironmentVariable("PORT_ADD_CHARACTERS");
-		if (string.IsNullOrEmpty(v)) return;
-		foreach (string n in v.Split(','))
-		{
-			CharacterDefinition d = GameManager.instance.characterDatabase.GetCharacter(int.Parse(n));
-			Character c = _characters.Find((Character x) => x.characterDefinition.uid == d.uid);
-			if (c == null)
-			{
-				AddCharacter(d, 5);
-				c = _characters[_characters.Count - 1];
-			}
-			AddToParty(c);
-			AddToTeam(c);
-		}
-		Debug.Log("[PortAdd] team=" + string.Join(",", _activeTeam.ConvertAll((Character x) => x.characterDefinition.characterName).ToArray()));
-		// PORTDEBUG-TEMP: env PORT_TOWER_GRANT=1 sets every owned character to level 6 and selects its ModChipUnlock reward and adds 2 of each mod chip.
-		if (System.Environment.GetEnvironmentVariable("PORT_TOWER_GRANT") == null) return;
-		foreach (Character c in _characters)
-		{
-			if (c.level < 6) typeof(Character).GetField("_level", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(c, 6);
-			LevelUpReward unlock = null;
-			foreach (LevelData ld in c.levelTable.levelData) { unlock = unlock ?? ld.rewards.Find((LevelUpReward r) => r.type == LevelUpRewardType.ModChipUnlock); }
-			if (unlock != null) c.SelectReward(unlock); // saved in selectedRewards, so the chip slot survives a reload
-		}
-		foreach (ModChipDefinition m in GameManager.instance.itemDatabase.modChips) AddItem(m, 2);
-		Debug.Log("[PortAdd] tower grant: chars=" + _characters.Count + " chips=" + GameManager.instance.itemDatabase.modChips.Count);
 	}
 
 	public void ResetPlayerData()

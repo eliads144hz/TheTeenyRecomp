@@ -253,6 +253,10 @@ public static class Language
 		}
 		if (currentEntrySheets[sheetTitle].ContainsKey(key))
 		{
+			if (currentEntrySheets[sheetTitle][key].Length == 0 && key.StartsWith("GAMELINK") && currentEntrySheets[sheetTitle].ContainsKey("PORT_" + key)) // Port-only: the game shipped the Game Link texts in English only
+			{
+				key = "PORT_" + key;
+			}
 			if (CurrentLanguage() == LanguageCode.AR)
 			{
 				return ArabicFixer.Fix(ReverseText(currentEntrySheets[sheetTitle][key]), false, false).ToUpper();

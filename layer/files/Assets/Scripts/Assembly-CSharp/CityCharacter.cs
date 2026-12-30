@@ -293,7 +293,6 @@ public class CityCharacter : MonoBehaviour
 
 	private void HandleTapped(object sender, EventArgs e)
 	{
-		if (PortFlags.Has("-portdebug")) UnityEngine.Debug.Log("[PortInput] CityCharacter.HandleTapped startedOnButton=" + touchStartedOnButton); // PORTDEBUG-TEMP
 		if (touchStartedOnButton != null && !touchStartedOnButton.gameObject.name.Equals("MagnifyingGlass_Button"))
 		{
 			return;
@@ -352,7 +351,6 @@ public class CityCharacter : MonoBehaviour
 			tappedButton = tappedButton && !magnifyingGlass;
 		}
 		Vector3 tapPoint = ray.GetPoint(enter);
-		if (PortFlags.Has("-portdebug")) UnityEngine.Debug.Log("[PortInput] gates allowInput=" + allowInput + " tappedButton=" + tappedButton + " dist=" + Vector3.Distance(tapPoint, base.transform.position) + " zoomedOut=" + cityController.pinchZoomer.isZoomedOut + " dialogue=" + (DialogueTree.instance != null && DialogueTree.instance.gameObject.activeInHierarchy) + " allowTap=" + allowTapToMove + " popup=" + cityController.communicator.PopUpActive + " title=" + TitleScreenController.instance.titleScreenActive + " rewards=" + CityReward.instance.showingRewards + " hits=" + hits.Length + " enter=" + enter + " node=" + (_currentNode ? _currentNode.name : "null")); // PORTDEBUG-TEMP
 		if (!allowInput || tappedButton)
 		{
 			return;
@@ -1028,7 +1026,6 @@ public class CityCharacter : MonoBehaviour
 				animator.isFlipped = false;
 			}
 		}
-		if (PortFlags.Has("-portdebug")) UnityEngine.Debug.Log("[PortInput] walk -> " + nextConnection.end.name + " left=" + _curPath.Count); // PORTDEBUG-TEMP
 		if (nextConnection.curveWaypoints.Length < 1 && Vector3.Distance(base.transform.position, _currentNode.transform.position) < 0.001f)
 		{
 			// Port-only: a zero-length leg (the path always starts at the node Robin stands on) gives DOTween a

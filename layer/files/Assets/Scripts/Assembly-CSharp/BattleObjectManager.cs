@@ -223,7 +223,6 @@ public class BattleObjectManager : MonoBehaviour
 	public void ResetSpawnChances()
 	{
 		_spawnChanceTofu = GameManager.instance.gameSettings.defaultTofuDropChance;
-		if (System.Environment.GetEnvironmentVariable("PORT_TOFU") != null) _spawnChanceTofu = 1f; // PORTDEBUG-TEMP: every hit drops a tofu
 		_spawnChanceCoin = GameManager.instance.gameSettings.defaultCoinDropChance;
 	}
 

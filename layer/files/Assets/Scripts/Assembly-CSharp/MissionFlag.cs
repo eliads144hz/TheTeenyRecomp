@@ -78,23 +78,6 @@ public class MissionFlag : MonoBehaviour
 		}
 	}
 
-	// PORTDEBUG-TEMP: env PORT_FLAG_CHAR=<character uid> runs this flag for that figure (as a purchase would) 4 s after it is
-	// enabled with the title gone; PORT_FLAG_CHAR_SHOP=1 only in the shop. Was in CityController (city only).
-	private static int portFlagRuns; // PORTDEBUG-TEMP
-	private System.Collections.IEnumerator Start() // PORTDEBUG-TEMP
-	{
-		string v = System.Environment.GetEnvironmentVariable("PORT_FLAG_CHAR");
-		if (v == null || portFlagRuns > 0 || (System.Environment.GetEnvironmentVariable("PORT_FLAG_CHAR_SHOP") != null && ShopController.instance == null)) yield break;
-		while (TitleScreenController.instance != null && TitleScreenController.instance.titleScreenActive) yield return null;
-		yield return new WaitForSeconds(4f);
-		portFlagRuns++;
-		Character c = new Character(999, GameManager.instance.characterDatabase.GetCharacter(int.Parse(v)));
-		UnityEngine.Debug.Log("[PortFlag] " + v + " shop=" + (ShopController.instance != null));
-		CheckCharacterAdded(c);
-		string fz = System.Environment.GetEnvironmentVariable("PORT_FLAG_FREEZE"); // PORTDEBUG-TEMP: freeze the banner mid-animation for screenshots
-		if (fz != null) { yield return new WaitForSeconds(float.Parse(fz, System.Globalization.CultureInfo.InvariantCulture)); animator.speed = 0f; }
-	}
-
 	private void OnDisable()
 	{
 		Player.instance.MissionUpdated -= HandleMissionUpdated;

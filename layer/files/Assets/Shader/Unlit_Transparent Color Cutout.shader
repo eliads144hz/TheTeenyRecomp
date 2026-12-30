@@ -5,9 +5,9 @@ Shader "Unlit/Transparent Color Cutout" {
 		_Cutoff ("Alpha cutoff", Range(0,1)) = 0.5
 	}
 	SubShader {
-		Tags { "Queue"="AlphaTest" "IgnoreProjector"="True" "RenderType"="TransparentCutout" }
+		Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="TransparentCutout" }
 		Pass {
-			Cull Off Lighting Off
+			Cull Back Lighting Off // K3 k15: original GLES program / render state
 CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
@@ -22,7 +22,7 @@ v2f vert(a2v v) {
 }
 fixed3 tint(fixed3 c) { return lerp(c, _TintColor.rgb, _TintColor.a); }
 
-fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv) * _Color; clip(c.a - _Cutoff); return c; }
+fixed4 frag(v2f i) : SV_Target { fixed4 c = tex2D(_MainTex, i.uv) * _Color * 2; if (c.a <= _Cutoff) discard; return c; } // K3 k15: original GLES program / render state (x2, binary (sic))
 ENDCG
 		}
 	}
