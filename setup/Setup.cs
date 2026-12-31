@@ -901,14 +901,16 @@ static class Pipeline
 			string dst = Path.Combine(dir, "TeenyTitans_Data", "Mono", "etc", "mono", f.Substring(etc.Length + 1));
 			Directory.CreateDirectory(Path.GetDirectoryName(dst)); File.Copy(f, dst, true);
 		}
+		foreach (string z in obb == null ? new[] { apk } : new[] { apk, obb }) // the intro and logo videos (in the OBB when the APK has one): the game plays them from StreamingAssets/Videos
+			using (ZipArchive va = ZipFile.OpenRead(Identify.Unwrap(z)))
+				foreach (ZipArchiveEntry v in va.Entries)
+					if (v.FullName.StartsWith("assets/Videos/") && v.FullName.EndsWith(".mp4"))
+					{
+						string dst = Path.Combine(dir, "TeenyTitans_Data", "StreamingAssets", "Videos", Path.GetFileName(v.FullName));
+						Directory.CreateDirectory(Path.GetDirectoryName(dst)); v.ExtractToFile(dst, true);
+					}
 		using (ZipArchive a = ZipFile.OpenRead(apk)) // shortcut icon: the game's own icon from the player's APK, wrapped as a PNG-in-ICO
 		{
-			foreach (ZipArchiveEntry v in a.Entries) // the intro and logo videos: the game plays them from StreamingAssets/Videos
-				if (v.FullName.StartsWith("assets/Videos/") && v.FullName.EndsWith(".mp4"))
-				{
-					string dst = Path.Combine(dir, "TeenyTitans_Data", "StreamingAssets", "Videos", Path.GetFileName(v.FullName));
-					Directory.CreateDirectory(Path.GetDirectoryName(dst)); v.ExtractToFile(dst, true);
-				}
 			ZipArchiveEntry e = a.GetEntry("res/drawable-xxxhdpi-v4/app_icon.png");
 			if (e != null)
 				using (Stream s = e.Open())
