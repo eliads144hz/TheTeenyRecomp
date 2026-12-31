@@ -40,6 +40,7 @@ static class Program
 			Layer.Apply(args[1], args[2], args[3], Console.WriteLine);
 			return;
 		}
+		if (args.Length > 0 && args[0] == "--prepare") { Environment.Exit(Prepare.Run(args)); return; } // RecompLauncher's prepare step (recomplauncher.json)
 		Application.EnableVisualStyles();
 		if (args.Length >= 3 && args[0] == "--shots") { SetupForm.Shots(args[1], args[2], args.Length > 3 ? args[3] : null); return; }
 		// one setup at a time: every run shares the work folder (%LOCALAPPDATA%\TheTeenyRecomp Setup)
@@ -702,6 +703,50 @@ class SetupForm : Form
 }
 
 // The recipe (PLANO "Setup", 10.4): extract with AssetRipper, one Unity import, apply camada/, Unity build, copy.
+// RecompLauncher prepare step: TheTeenyRecomp.exe --prepare --apk=<file> [--obb=<file>] --dir=<install> [--lang=<code>]
+// Prints "progress <0-1> <text>" lines and "wrong-input <id> <reason>"; exit 0 = built (or already built), 2 = wrong file, 1 = failed.
+static class Prepare
+{
+	static string Id(string f) { return f == null ? "-" : Path.GetFullPath(f) + "|" + new FileInfo(f).Length; }
+	public static int Run(string[] args)
+	{
+		TextWriter con = Console.Out; // Fast redirects Console to its log while the converter runs
+		Func<string, string> arg = k => { string a = args.FirstOrDefault(x => x.StartsWith("--" + k + "=")); return a == null || a.Length == k.Length + 3 ? null : a.Substring(k.Length + 3); };
+		string apk = arg("apk"), obb = arg("obb"), dir = arg("dir"), lang = arg("lang");
+		try
+		{
+			if (dir == null) { con.WriteLine("--dir=<game folder> is missing"); return 1; }
+			Package a = apk != null && File.Exists(apk) ? Identify.Run(apk) : null;
+			if (a == null || a.Error != null || a.Kind != "apk") { con.WriteLine("wrong-input apk " + (a == null ? "file not found" : Identify.Describe(a, "en"))); return 2; }
+			Package o = obb != null && File.Exists(obb) ? Identify.Run(obb) : null;
+			if (obb != null && (o == null || o.Error != null || o.Kind != "obb")) { con.WriteLine("wrong-input obb " + (o == null ? "file not found" : Identify.Describe(o, "en"))); return 2; }
+			if (!a.HasScenes && o == null) { con.WriteLine("wrong-input obb this APK keeps the game in its OBB (main.*.com.turner.ttgfigures.obb): pick it too"); return 2; }
+			string stamp = Path.Combine(dir, "TeenyTitans_Data", "theteenyrecomp-input.txt"), id = Id(apk) + "|" + Id(obb) + "|" + (lang ?? "-");
+			if (Pipeline.InstalledVersion(dir) == Pipeline.Version && File.Exists(stamp) && File.ReadAllText(stamp) == id) { con.WriteLine("progress 1 Already built"); return 0; }
+			string tmp = Path.Combine(dir, ".recomplauncher-tmp");
+			if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+			Directory.CreateDirectory(tmp);
+			string step = "Preparing";
+			Pipeline.Fast(apk, obb, dir, lang, false, l => { if (l.Length > 0 && char.IsDigit(l[0]) && l.Contains("/ ")) step = l.Substring(l.LastIndexOf("/ ") + 2); con.WriteLine(l); },
+				v => con.WriteLine("progress " + (v / 100.0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " " + step), tmp);
+			File.WriteAllText(stamp, id);
+			// the launcher starts the game with -savedir {data} ({install}/recompdata): the first build there copies the
+			// Documents saves (read only), so a player who used the Setup.exe install keeps the progress; the originals stay
+			string docs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Teeny Titans", "saves"), saves = Path.Combine(dir, "recompdata", "saves");
+			if (Directory.Exists(docs) && !Directory.Exists(saves))
+			{
+				Directory.CreateDirectory(saves);
+				foreach (string f in Directory.GetFiles(docs)) File.Copy(f, Path.Combine(saves, Path.GetFileName(f)));
+				con.WriteLine("copied your saves from " + docs);
+			}
+			Directory.Delete(tmp, true);
+			con.WriteLine("progress 1 Ready");
+			return 0;
+		}
+		catch (Exception e) { con.WriteLine("failed: " + e.Message); return 1; } // the launcher shows the last lines: the reason goes last
+	}
+}
+
 static class Pipeline
 {
 #if RECIPE // the Unity recipe (downloads AssetRipper + Unity): only in SetupRecipe.exe; the release Setup.exe is the quick install
@@ -772,7 +817,7 @@ static class Pipeline
 
 	// Quick install (v1.1): the player's own APK/OBB data converted for the Windows player by tools/converter (built into
 	// this exe), plus the player from shell.zip (our build without any game data). No Unity, no AssetRipper, no internet.
-	public const string Version = "1.5.5";
+	public const string Version = "1.5.6";
 
 	// The version of the TheTeenyRecomp in a folder: from v1.1 on in TeenyTitans_Data/theteenyrecomp-version.txt; v1.0 wrote none.
 	public static string InstalledVersion(string dir)
@@ -791,7 +836,8 @@ static class Pipeline
 	// What an install puts in the game folder (setup-log.txt stays). Saves live in Documents\Teeny Titans, never here.
 	static readonly string[] GameFiles = { "TeenyTitans.exe", "UnityPlayer.dll", "WinPixEventRuntime.dll", "TeenyTitans_Data" };
 
-	public static void Fast(string apk, string obb, string dir, string lang, bool dxt, Action<string> log, Action<int> progress)
+	// tmp: the work folder (RecompLauncher: {install}/.recomplauncher-tmp, nothing written outside the game folder); null = %LOCALAPPDATA%
+	public static void Fast(string apk, string obb, string dir, string lang, bool dxt, Action<string> log, Action<int> progress, string tmp = null)
 	{
 		string shell = ShellPack(); if (shell == null) throw new Exception("shell.zip não está ao lado do Setup.exe / is not next to Setup.exe (" + Exe + ")");
 		// Update: build the new game beside the old one and swap at the end, so a failed run leaves the old game playable.
@@ -802,10 +848,10 @@ static class Pipeline
 				try { if (Path.GetDirectoryName(p.MainModule.FileName).TrimEnd('\\').Equals(Path.GetFullPath(final).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) throw new Exception("feche o jogo antes de atualizar / close the game before updating"); }
 				catch (System.ComponentModel.Win32Exception) { }
 			log("atualizando o jogo de / updating the game in " + final);
-			dir = final.TrimEnd('\\') + ".update";
+			dir = tmp != null ? Path.Combine(tmp, "update") : final.TrimEnd('\\') + ".update";
 			if (Directory.Exists(dir)) Directory.Delete(dir, true);
 		}
-		string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp Setup", "data");
+		string data = tmp != null ? Path.Combine(tmp, "data") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TheTeenyRecomp Setup", "data");
 		if (Directory.Exists(data)) Directory.Delete(data, true);
 		NeedSpace(data, dir, 2.5, dxt ? 1.5 : 2.5); // the extracted APK/OBB data, then the converted game
 		Directory.CreateDirectory(dir);

@@ -30,8 +30,10 @@ No APK, OBB or game file can be downloaded here, and none will be linked.
 
 ## Installing
 
-1. Download `TheTeenyRecomp-v1.5.5.zip` from [Releases](../../releases) and extract it (do not run the setup from inside the zip): you get a `TheTeenyRecomp` folder with `Setup.exe` and `shell.zip` side by side.
-2. Run `Setup.exe` and choose the setup language (Português, English, Español).
+Using [RecompLauncher](https://recomplauncher.com)? Add TheTeenyRecomp there and pick your APK (and OBB): it does the steps below for you.
+
+1. Download `TheTeenyRecomp-v1.5.6-Windows-x64.zip` from [Releases](../../releases) and extract it (do not run it from inside the zip): the folder has `TheTeenyRecomp.exe` and `shell.zip` side by side.
+2. Run `TheTeenyRecomp.exe` (the setup; `Setup.exe` up to v1.5.5) and choose the setup language (Português, English, Español).
 3. Choose your APK (and the OBB, for the original APK). The setup checks the files by their content and tells you if something is missing or unsupported.
 4. Read the notice, choose the language the game opens in, the install folder and whether to compress the textures.
 5. Wait a few minutes. The setup reads your copy, converts it for PC (textures, shaders, Direct3D 11) and puts it in the player shell.
@@ -99,7 +101,9 @@ Built by Claude & eliasds.
 
 ### Instalação
 
-Baixe o `TheTeenyRecomp-v1.5.5.zip` em [Releases](../../releases) e extraia (não rode o Setup de dentro do zip); na pasta extraída (`Setup.exe` e `shell.zip` lado a lado), rode o `Setup.exe`, escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo, a pasta e se quer texturas comprimidas, e aguarde alguns minutos. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele ainda não tem assinatura digital); o código está em `setup/` e `tools/converter/`. O `shell.zip` traz o runtime da Unity sob os termos da Unity (veja [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) e nenhum arquivo do jogo.
+Usa o [RecompLauncher](https://recomplauncher.com)? Adicione o TheTeenyRecomp lá e escolha o seu APK (e o OBB): ele faz os passos abaixo por você.
+
+Baixe o `TheTeenyRecomp-v1.5.6-Windows-x64.zip` em [Releases](../../releases) e extraia (não rode de dentro do zip); na pasta extraída (`TheTeenyRecomp.exe` e `shell.zip` lado a lado), rode o `TheTeenyRecomp.exe` (o setup; `Setup.exe` até a v1.5.5), escolha o seu APK (e o OBB, se for o original), leia o aviso, escolha o idioma do jogo, a pasta e se quer texturas comprimidas, e aguarde alguns minutos. Se der erro, mande o `setup-log.txt` da pasta do jogo. Alguns antivírus acusam o `Setup.exe` por "machine learning": é falso positivo (ele ainda não tem assinatura digital); o código está em `setup/` e `tools/converter/`. O `shell.zip` traz o runtime da Unity sob os termos da Unity (veja [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) e nenhum arquivo do jogo.
 
 ### Arquivo do Game Link (gamelink.txt)
 
@@ -119,7 +123,9 @@ No celular, o Game Link (Configurações) abria o app Go Figure com a figura bô
 
 ### Instalación
 
-Descarga `TheTeenyRecomp-v1.5.5.zip` en [Releases](../../releases) y extráelo (no ejecutes el Setup desde dentro del zip); en la carpeta extraída (`Setup.exe` y `shell.zip` juntos), ejecuta `Setup.exe`, elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego, la carpeta y si quieres texturas comprimidas, y espera unos minutos. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (aún no tiene firma digital); el código está en `setup/` y `tools/converter/`. `shell.zip` trae el runtime de Unity bajo los términos de Unity (ver [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) y ningún archivo del juego.
+¿Usas [RecompLauncher](https://recomplauncher.com)? Agrega TheTeenyRecomp allí y elige tu APK (y el OBB): hace los pasos de abajo por ti.
+
+Descarga `TheTeenyRecomp-v1.5.6-Windows-x64.zip` en [Releases](../../releases) y extráelo (no lo ejecutes desde dentro del zip); en la carpeta extraída (`TheTeenyRecomp.exe` y `shell.zip` juntos), ejecuta `TheTeenyRecomp.exe` (el instalador; `Setup.exe` hasta la v1.5.5), elige tu APK (y el OBB, si es el original), lee el aviso, elige el idioma del juego, la carpeta y si quieres texturas comprimidas, y espera unos minutos. Si hay un error, envía el `setup-log.txt` de la carpeta del juego. Algunos antivirus marcan `Setup.exe` por "machine learning": es un falso positivo (aún no tiene firma digital); el código está en `setup/` y `tools/converter/`. `shell.zip` trae el runtime de Unity bajo los términos de Unity (ver [UNITY-NOTICE.txt](UNITY-NOTICE.txt)) y ningún archivo del juego.
 
 ### Archivo de Game Link (gamelink.txt)
 

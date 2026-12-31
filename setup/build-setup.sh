@@ -10,4 +10,5 @@ REFS="-r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:Sy
 "$CSC" -nologo -optimize -target:winexe -win32icon:setup.ico -win32manifest:setup.manifest -resource:markers.json,markers.json -resource:logo.png,logo.png $REFS -main:Program -define:"SETUP;RECIPE" -out:SetupRecipe.exe Setup.cs $CONV || exit 1
 "$CSC" -nologo -target:exe -win32icon:setup.ico -win32manifest:setup.manifest -resource:markers.json,markers.json -resource:logo.png,logo.png $REFS -main:Program -define:SETUP -out:"${TMP:-/tmp}/SetupCheck.exe" Setup.cs $CONV >/dev/null || exit 1
 for f in "$@"; do printf '%s: ' "$(basename "$f")"; "${TMP:-/tmp}/SetupCheck.exe" --identify "$(cygpath -w "$f")"; done
-ls -la Setup.exe
+cp Setup.exe TheTeenyRecomp.exe # RecompLauncher build: same program, run as its prepare step (--prepare)
+ls -la Setup.exe TheTeenyRecomp.exe

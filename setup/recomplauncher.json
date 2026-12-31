@@ -1,0 +1,79 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "TheTeenyRecomp",
+  "repo": "eliads144hz/TheTeenyRecomp",
+  "inputs": [
+    {
+      "id": "apk",
+      "label": "Your Teeny Titans APK (Android, version 1.2.7)",
+      "help": "The game's .apk from your own phone or tablet. Nothing is downloaded: the game is built from your copy.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "apk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "obb",
+      "label": "Its OBB file (main.*.com.turner.ttgfigures.obb), if your APK has one",
+      "help": "Only needed when the APK keeps the game data in a separate .obb (or a .zip holding it).",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "obb",
+            "zip"
+          ]
+        }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": [
+      "TheTeenyRecomp.exe"
+    ],
+    "args": [
+      "--prepare",
+      "--apk={input:apk}",
+      "--obb={input:obb}",
+      "--dir={install}"
+    ],
+    "label": "Building Teeny Titans from your APK",
+    "done": [
+      "{install}/TeenyTitans_Data/theteenyrecomp-version.txt"
+    ]
+  },
+  "start": {
+    "program": [
+      "TeenyTitans.exe"
+    ],
+    "args": [
+      "-savedir",
+      "{data}"
+    ],
+    "opens": "game"
+  },
+  "saves": [
+    "{data}/saves"
+  ],
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Saves",
+      "help": "Your progress. The first start here copies it from Documents\\Teeny Titans.",
+      "open": "saves"
+    }
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{data}/saves"
+      }
+    ]
+  }
+}
